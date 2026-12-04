@@ -22,7 +22,7 @@ Post-reboot status checked 10:30-10:38 UTC with `verify.sh` and a Slurm job from
 
 ## Things not to touch
 
-- `ciuk26-selinux-trigger.timer` on mgmt is the organizers' mechanism. When SELinux goes Enforcing it raises a ticket: "Alertmanager crash-looping again after enabling SELinux". CIS Level 1 needs Enforcing, so before switching run `restorecon -Rv /opt` on mgmt. The likely root cause is binaries in `/opt/alertmanager` with the wrong SELinux label.
+- `ciuk26-selinux-trigger.timer` on mgmt is the organizers' mechanism. When SELinux goes Enforcing it raises a ticket: "Alertmanager crash-looping again after enabling SELinux". Correction (10:42): CIS L1 does **not** need Enforcing. `selinux_state` is not selected in the AL2023 cis_server_l1 profile, and the 10:30 scan reached 6 failures in Permissive. Stay Permissive unless a ticket asks. If one does: `restorecon` alone labels /opt binaries `usr_t`, so add `semanage fcontext -a -t bin_t` rules for the /opt service binaries first, then `restorecon -Rv /opt`, then reboot to test.
 - The helpdesk database credentials visible in that script: never use them to edit tickets.
 
 ## Change log
