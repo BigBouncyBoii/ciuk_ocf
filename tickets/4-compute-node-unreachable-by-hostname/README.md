@@ -46,5 +46,3 @@ Ran on `management` (`10.8.1.166`):
 
 - **Reboot tested**: Yes (`management` rebooted at `10:29:39 UTC`; verified `/etc/resolv.conf` symlink, `10.8.0.2` / `ucluster-too.ciuk26.ocf`, and `getent hosts` post-reboot).
 - **FreeScout**: Posted internal **Note** on `#4` documenting root cause and fix for duplicates `#5` and `#10`; closed `#4` and `#10`.
-
-*(AI assistance was used to diagnose, verify, and document this fix.)*

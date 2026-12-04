@@ -20,5 +20,3 @@ Tested all six accounts (`student1@ucluster-too.ciuk26` through `student6@uclust
 
 - **Persistence**: Stored in FreeScout's database; survives restarts/reboots.
 - **FreeScout**: Closed `#6` after confirming all six student accounts reject the initial default password.
-
-*(AI assistance was used to audit the accounts, rotate unused account credentials, verify rejection of the default password, and document this ticket.)*

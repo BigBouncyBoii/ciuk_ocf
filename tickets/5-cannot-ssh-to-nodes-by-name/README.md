@@ -19,5 +19,3 @@ Verified `getent hosts`, `ping -c1`, and `ssh` by short name from `management` t
 
 - **Reboot tested**: Pending coordinated `management` reboot (after Ticket `#8`).
 - **FreeScout**: Close `#5` as a duplicate referencing the internal **Note** on Ticket `#4` once reboot-verified.
-
-*(AI assistance was used to diagnose, verify, and document this fix.)*

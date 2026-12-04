@@ -44,5 +44,3 @@ Implement CIS Level 1 Server hardening on the `management` VM using OpenSCAP con
 - **Reboot tested**: Yes (`management` rebooted at `10:29:39 UTC` prior to final verification scan and Slurm E2E check).
 - **FreeScout**: Closed `#8`.
 - **Slack**: Upload `cis-report.html` to `#ucluster-too` for the Slack report deliverable.
-
-*(AI assistance was used to build the hardening automation, run verification, and document this fix.)*

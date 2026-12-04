@@ -19,5 +19,3 @@ Verified after `management` reboot (`10:29:39 UTC`): `getent hosts ucluster-too-
 
 - **Reboot tested**: Yes (`10:29:39 UTC`).
 - **FreeScout**: Closed `#10` as a duplicate referencing the internal **Note** on Ticket `#4`.
-
-*(AI assistance was used to diagnose, verify, and document this fix.)*

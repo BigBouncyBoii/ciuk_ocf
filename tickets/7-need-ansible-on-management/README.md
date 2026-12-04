@@ -40,5 +40,3 @@ Verified after `management` reboot (`2026-12-04 10:29:39 UTC`):
 
 - **Reboot tested**: Yes (`management` rebooted at `10:29:39 UTC`; `ansible` and `/etc/dnf/dnf.conf` verified intact afterwards).
 - **FreeScout**: Closed `#7` with verification summary.
-
-*(AI assistance was used to diagnose, verify, and document this fix.)*
