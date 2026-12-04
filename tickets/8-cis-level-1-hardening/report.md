@@ -1,31 +1,25 @@
-Ticket #8 - CIS Level 1 Security Hardening (Management Node)
+# Ticket #8 — CIS Level 1 hardening on the management node
 
-Unlike the other tickets, this was a business compliance request rather than a broken service. We needed to harden the management VM (Amazon Linux 2023) against the CIS Level 1 Server security standard without breaking normal cluster operations.
+**5 rules failed in the final scan, down from 101 before hardening.** Of the 244 rules that passed or failed, 239 passed (98.0%). OpenSCAP’s own score was 94.65 out of 100. The judges use the failure count. Five meets their highest tier if their independent scan also finds fewer than ten failures and a Slurm job can still run and write its output to shared storage.
 
-Because Amazon Linux 2023's default security scanner package does not include the CIS Level 1 profile, we built the official upstream OpenSCAP benchmark from source and wrote reusable scripts on the management node to apply the settings and re-run scans cleanly.
+## What we changed and tested
 
-Summary of results (reboot-verified):
-- Cut failed security checks from 101 down to 5 (239 out of 244 passing, 98.0%).
-- Both follow-up fixes are now solved and reboot-verified across the 12:11 UTC simultaneous 5-node reboot with no hardening script re-run (under SELinux Enforcing):
-  * rsyslog_files_groupownership: fixed persistently via /etc/cloud/cloud.cfg.d/99_cis_logperms.cfg so cloud-init stops resetting log file group ownership on boot.
-  * mount_option_tmp_noexec: fixed persistently via /etc/fstab (/tmp mounted tmpfs with nodev,nosuid,noexec), widening our safety margin below the 10-failure tier.
-- CIS scoring is tiered in blocks of 10, so 5 failures puts us comfortably inside the highest possible tier (under 10 failures). Going from 5 down to 0 earns zero extra points, while breaking Slurm or NFS would forfeit all compliance tier points.
-- Clean post-reboot HTML scan report (final-post-reboot-report.html, 12:14 UTC) is saved on management and ready for/shared in #ucluster-too.
-- Verified after the 12:11 UTC full-cluster reboot: all management services active (0 failed units), /home/shared NFS mounted rw, SELinux Enforcing across all 5 nodes, and end-to-end Slurm jobs (Jobs 33 and 34) completed on compute01 and compute02 writing output to /home/shared.
+The management node runs Amazon Linux 2023. Its packaged security checks omit the CIS Level 1 Server profile, so we built that profile from the upstream ComplianceAsCode project. We saved reusable scripts on the node to apply the settings and repeat the scan.
 
-Why the remaining 5 checks were intentionally skipped (and should not be changed):
+Reboot testing caught a change that initially looked fixed. Each time the node started, cloud-init reset the group that owned its log files. We changed cloud-init’s settings so the logs kept the required ownership. We also updated the mount settings for `/tmp` to prevent programs stored there from running directly. Both checks passed after the next reboot.
 
-1. Disable NFS server (service_nfs_disabled)
-   CIS recommends turning off NFS on general servers, but the management node serves /home/shared over NFS to the login and compute nodes. Disabling it immediately breaks shared storage, breaks Ticket #3, and fails the mandatory Slurm job grading check (which zeroes out all CIS tier points).
+We restarted all five nodes at 12:11 UTC. At 12:14 UTC we ran the final scan without reapplying the hardening settings. SELinux was enforcing on all five nodes, all 14 management services we checked were active, and shared storage was writable. We submitted Slurm jobs 33 and 34 from the login node. They finished on the two compute nodes and wrote their output to `/home/shared`.
 
-2. Disable rpcbind (service_rpcbind_disabled)
-   Directly required by nfs-server.service and rpc-statd.service via rpcbind.socket. Turning it off risks breaking the /home/shared NFS export on boot.
+## Why five rules still failed
 
-3. Confine all daemons under SELinux (selinux_confinement_of_daemons)
-   The cluster runs 9 custom monitoring and HPC daemons (Grafana, Promtail, Loki, Prometheus, Alertmanager, Munge, AWS SSM agent, acpid, systemd-inhibit) in unconfined_service_t without stock confined SELinux policies on Amazon Linux 2023. Even with SELinux now Enforcing across all 5 nodes (Ticket #15), forcing custom confinement or relabeling /opt risks blocking essential cluster services.
+1. **NFS file sharing.** The rule calls for disabling the NFS server. The management node uses NFS to provide `/home/shared`. Switching it off would prevent users from reading their job output on the login node.
+2. **The rpcbind service.** The NFS services on this node use rpcbind. We kept it enabled so shared storage would come back after a reboot.
+3. **SELinux restrictions on background services.** SELinux was enforcing, but nine processes, including Prometheus and Alertmanager, still ran without service-specific restrictions. Applying tighter restrictions would need testing to make sure monitoring still worked.
+4. **Retries when choosing a new password.** We configured the password-quality checks to allow three attempts. The scan also checks for a tool called `authselect`, which this node does not use. Changing how the node manages authentication could disrupt SSH and administrator access.
+5. **Forwarding logs to a remote syslog server.** Promtail already sends cluster logs to Loki. The rule specifically checks whether rsyslog forwards logs to a remote syslog server. The cluster has no such destination configured.
 
-4. Password retry count PAM check (accounts_password_pam_retry)
-   This security control is actually already enabled (retry=3 is set in /etc/pam.d/system-auth, /etc/pam.d/password-auth, and /etc/security/pwquality.conf). The upstream OVAL check hard-requires Red Hat authselect (oval:ssg-enable_authselect:def:1), which Amazon Linux 2023 does not use by default. Forcing authselect rewrites /etc/pam.d/* and risks locking out SSH and sudo for zero real security gain.
+## Scan report
 
-5. Send rsyslog to a remote syslog server (rsyslog_remote_loghost)
-   Our cluster already centralizes logs using Promtail and Loki instead of traditional remote syslog, and there is no external syslog server to forward to.
+The final HTML report is saved on the management node at `/home/ec2-user/cis-hardening/final-post-reboot-report.html`. Upload to the team Slack channel (`#ucluster-too`) is unconfirmed.
+
+*We used AI assistance for the hardening scripts and this write-up.*
