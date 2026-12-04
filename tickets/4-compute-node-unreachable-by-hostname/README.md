@@ -16,7 +16,16 @@ Comparing `management` against all four healthy cluster nodes (`login`, `wlm`, `
 - On `management`, `/etc/resolv.conf` had been replaced with a static regular file containing `# search ucluster-too.ciuk26.ocf` (commented out) and `nameserver 8.8.8.8`.
 - This forced `systemd-resolved` into `resolv.conf mode: foreign`, importing `8.8.8.8` and bypassing the VPC private DNS resolver. Public DNS (`8.8.8.8`) resolved external/repo domains normally, while internal `*.ucluster-too.ciuk26.ocf` short names and FQDNs failed to resolve.
 
+- The four healthy nodes also carry a `# BEGIN ANSIBLE MANAGED - CIUK26 team node shortcuts` block in `/etc/hosts` (dated 3 Dec 12:12, the build). Management's `/etc/hosts` had only the two loopback lines, so it had no fallback either. Names fail only when both lookup routes are broken.
+
 ## Fix Applied
+
+Two changes, by two people. Each alone is enough for name resolution:
+
+1. `/etc/resolv.conf` restored to the systemd-resolved symlink (10:17:53 UTC, below).
+2. The team block copied from login into management's `/etc/hosts` (10:26:54 UTC; original kept as `/etc/hosts.before-ciuk-shortcuts-*`). Recorded in [`../ssh-short-names/README.md`](../ssh-short-names/README.md).
+
+DNS alone was checked with `resolvectl query --synthesize=no <name>`, which skips `/etc/hosts`. At 10:42 it returned the right address for all five `ucluster-too-*` names on management. Commands for change 1:
 
 On `management`:
 
@@ -44,5 +53,6 @@ Ran on `management` (`10.8.1.166`):
 
 ## Reboot Status & Follow-up
 
-- **Reboot tested**: Yes (`management` rebooted at `10:29:39 UTC`; verified `/etc/resolv.conf` symlink, `10.8.0.2` / `ucluster-too.ciuk26.ocf`, and `getent hosts` post-reboot).
+- **Reboot tested**: Yes (`management` rebooted at `10:29:39 UTC` and again with all five nodes at `10:46:48 UTC`; verified `/etc/resolv.conf` symlink, `10.8.0.2` / `ucluster-too.ciuk26.ocf`, `getent hosts`, and DNS-only lookups post-reboot).
+- **Bare names**: `wlm`, `login`, `mgmt` and `compute01` resolve on no node, healthy or not. The cluster's names are `ucluster-too-*`. Users who type `ssh wlm` should use `ssh ucluster-too-wlm`.
 - **FreeScout**: Posted internal **Note** on `#4` documenting root cause and fix for duplicates `#5` and `#10`; closed `#4` and `#10`.

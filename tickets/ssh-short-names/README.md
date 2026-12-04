@@ -1,5 +1,7 @@
 # [P3] Cannot SSH to any of our nodes by name
 
+> This is the second of two changes for ticket #5 (a duplicate of #4). The full record is [`../4-compute-node-unreachable-by-hostname/README.md`](../4-compute-node-unreachable-by-hostname/README.md). The `/etc/hosts` change below (10:26:54 UTC) survived the 10:29:39 and 10:46:48 UTC reboots.
+
 On 4 December 2026, a student reported that SSH from management worked by IP address but failed by short name for the workload manager, login node and both compute nodes.
 
 Management's `/etc/hosts` contained only loopback entries. Comparing it with the login node's file identified the missing Ansible-managed block of team node shortcuts. We backed up management's hosts file and appended the team's block from the login node, preserving the existing entries.

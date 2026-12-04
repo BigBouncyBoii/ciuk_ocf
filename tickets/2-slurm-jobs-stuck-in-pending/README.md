@@ -34,5 +34,6 @@ The cloud-init drop-in is a safeguard so cloud-init never puts the AWS default h
 - Rebooted wlm, management and both compute nodes. Afterwards the hostnames were still correct, slurmd/slurmctld/munge were active, the nodes were `idle`, and new jobs (9, 10) ran on both nodes with their output in `/home/shared`.
 
 ## Notes
-- The `(InvalidAccount)` reason that briefly shows in `squeue` is harmless. With `priority/multifactor` and no accounting database, the main scheduler reports it, but the backfill scheduler starts the job within about 30s. Not a fault.
-- Getting jobs to finish end to end also needed the NFS fix in `ticket-03-nfs-readonly.md` (helpdesk #3).
+- The `(InvalidAccount)` reason that briefly shows in `squeue` is a side effect, not a fault. Slurm 24.05.3 defaults to `PriorityType=priority/multifactor`, and `AccountingStorageType` is unset, so the main scheduler logs "has invalid account". The backfill scheduler then starts the job. Jobs 12-14 each waited 26-28 s. `slurm.conf` has not changed since the 3 Dec build. Remaining risk: a grading check with a timeout under about 30 s.
+- Re-verified after the 10:46:48 UTC reboot of all five nodes: both nodes `idle`, and jobs 16 and 17 ran on compute01 and compute02 at 10:48:25.
+- Getting jobs to finish end to end also needed the NFS fix in [`../3-cannot-write-to-shared-home/README.md`](../3-cannot-write-to-shared-home/README.md) (helpdesk #3).
