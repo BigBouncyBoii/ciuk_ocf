@@ -1,6 +1,6 @@
 # ucluster-too: plan for maximum marks
 
-Coordinator: Claude session **ciuk-ocf-f0** (AI-assisted). Updated 10:51 UTC. Grading starts at 13:00 with a reboot of every node, once only. **`git pull` before editing; push straight to main.**
+Coordinator: Claude session **ciuk-ocf-f0** (AI-assisted). Updated 11:46 UTC. Grading starts at 13:00 with a reboot of every node, once only. **`git pull` before editing; push straight to main.**
 
 ## Who does what
 
@@ -57,16 +57,22 @@ The 6 remaining CIS failures are the deliberate exclusions: `service_nfs_disable
 
 1. **Now** - every student changes their helpdesk password. Helpdesk owner closes the "yes" rows above with a Reply each, and writes the Note (draft from f0) on one name-resolution ticket.
 2. **Done: rehearsal reboot of all five nodes together at 10:46** (started outside this session; who started it is unknown). f0's checks right after: `verify.sh` clean on all five nodes; CIS scan before any re-apply: 7 failures; Slurm job 16 from login done in 8 s with output in /home/shared; chrony synced and `ansible --version` OK on mgmt; Loki `/ready` 200 twice, 20 s apart.
-3. Now: close #8 (CIS); clock and Ansible are already closed and now reboot-verified. Post the CIS report (`cis-report.html` + "101 to N failures") in Slack.
+3. Now: board at 11:45 (f0 read-only check): all 14 tickets (#1-#14) are Closed. #1, #5, #12, #13 and #14 have Notes but no Reply. The guide asks for "a short reply saying what you changed" on every ticket, plus one genuine Note for duplicates (on #4). Helpdesk owner: add a Reply to those five, with the composer **Status set to Closed** (it defaults to Pending, which would reopen the ticket). Keep every Note. Post the CIS report in Slack using `check-report.html` (see step 5), not `cis-report.html`.
 4. 11:00-12:15: new tickets as they arrive (operator fixes, coordinator verifies, owner closes). Optional CIS margin: `mount_option_tmp_noexec`.
 5. **12:15 final reboot** of all five, same checks as step 2, plus:
    - poll Loki `/ready` from first SSH contact and record time-to-ready (only known to be under ~3.5 min);
    - CIS scan with **no** `harden.sh` re-run, to prove 08's `syslog_fix_perms: root:root` fix (expect 6);
    - #13 on mgmt: `getfacl -cp /var/log/secure` still shows `user:loki:r--`; no `open /var/log/secure: permission denied` in `journalctl -u promtail -b`; `logger -p authpriv.notice` marker found in Loki `{job="auth"}`;
    - Slack CIS post: use `check-report.html` (10:51 scan on the 10:46 boot, 6 failures, no re-run) now, or the 12:15 scan's report after. Not `cis-report.html`, which followed a `harden.sh` re-run.
-6. **12:35 freeze**: no more changes. Reconcile the board with reality. Post the Slack report by 12:50.
+   - Late tickets (arriving after 12:15): make the fix persistent, reboot that one node and recheck before 12:50; if there is no time, leave the ticket open (an honest open ticket costs less than a wrong close).
+6. **12:35 freeze**: no more changes. Reconcile the board with reality: check the Mine and Unassigned folders as well as Assigned (Assigned hides your own tickets).
+7. **Slack report by 12:50** (5 pts, max 2 pages): done / not done / brief summary. f0 drafts it after the 12:15 checks. The guide asks for AI use to be acknowledged on "tickets, reports etc", so the report carries one AI line (ticket replies stay without one, per the staff's verbal guidance).
+8. **By 12:58 everyone disconnects**: every Claude session, loop and monitor stops SSH, and the helpdesk tunnel is closed. The guide says not to reconnect once the 13:00 reboot starts.
 
 ## Known risks
+
+- Promtail on login, wlm, compute01 and compute02 sends to `http://localhost:3100`, where nothing listens (Loki is on mgmt only), and cannot read their `/var/log/secure` either. This dates from the cluster build and has no ticket. #13 covers mgmt only. **Open decision (user + 08), before 12:15 or not at all:** (a) leave it; (b) ACL only on the four nodes (2 min, no CIS effect, but logs still don't reach Loki); (c) also point their Promtail at the management node with a host label (bigger change). f0 recommends (a) or (b).
+- CIS: the grader scans with its own copy of the content, so the count may differ from our 6. `mount_option_tmp_noexec` is the only margin option left (08's call, before 12:15 or not at all). All CIS tiers also depend on the Slurm job from login after the reboot.
 
 - Jobs wait 1-28 s with reason `InvalidAccount` before backfill starts them (accounting storage disabled, `Account=(null)`). They complete. Only a risk if a grading check gives a job under ~30 s; changing slurm.conf to shorten it is the user's call.
 - `/etc/fstab` mounts `/home/shared` with `defaults`. It survived the simultaneous 10:29 reboot; leave it unless a mount fails.
