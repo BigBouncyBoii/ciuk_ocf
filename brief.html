@@ -1,0 +1,489 @@
+<title>CIUK26 Cluster Support Challenge</title>
+<meta name="description" content="Student guide: cluster architecture, helpdesk access, and scoring for the CIUK26 Cluster Support Challenge.">
+<style>
+/* CIUK26 Cluster Support Challenge guide
+   Layout: single-column vertical guide, slim sticky top nav for section
+   jumps, ticket-style priority badges reused throughout so the guide's
+   visual language matches the actual helpdesk teams will use. */
+:root {
+  --bg: #eef0ee;
+  --surface: #ffffff;
+  --fg: #16181a;
+  --muted: #5a615f;
+  --border: #d7dad6;
+  --accent: #1d5c63;
+  --accent-fg: #ffffff;
+  --code-bg: #16181a;
+  --code-fg: #eef0ee;
+  --code-border: #30353a;
+  --ok: #1f7a4d;
+  --warn: #a8710a;
+  --crit: #b23b3b;
+  --font-display: 'Archivo', sans-serif;
+  --font-body: 'Source Sans 3', sans-serif;
+  --font-mono: 'IBM Plex Mono', monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #14171a;
+    --surface: #1c2024;
+    --fg: #e9ebe8;
+    --muted: #9aa39f;
+    --border: #2c3136;
+    --accent: #5fc4cb;
+    --accent-fg: #06201f;
+    --code-bg: #0c0e10;
+    --code-fg: #e9ebe8;
+    --code-border: #2c3136;
+    --ok: #4caf7d;
+    --warn: #d79a3a;
+    --crit: #e06a6a;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #14171a;
+  --surface: #1c2024;
+  --fg: #e9ebe8;
+  --muted: #9aa39f;
+  --border: #2c3136;
+  --accent: #5fc4cb;
+  --accent-fg: #06201f;
+  --code-bg: #0c0e10;
+  --code-fg: #e9ebe8;
+  --code-border: #2c3136;
+  --ok: #4caf7d;
+  --warn: #d79a3a;
+  --crit: #e06a6a;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--fg); font-family: var(--font-body); line-height: 1.55; }
+.wrap { max-width: 860px; margin: 0 auto; padding: 0 20px 80px; }
+h1, h2, h3 { font-family: var(--font-display); text-wrap: balance; line-height: 1.15; }
+h2 { font-size: 1.6rem; margin: 1.4em 0 0.6em; padding-top: 0.4em; border-top: 1px solid var(--border); }
+h2:first-of-type { border-top: none; }
+h3 { font-size: 1.15rem; margin: 1.6em 0 0.5em; }
+p { max-width: none; }
+.muted { color: var(--muted); }
+a { color: var(--accent); }
+code { font-family: var(--font-mono); font-size: 0.92em; background: var(--border); padding: 0.1em 0.4em; border-radius: 4px; }
+
+/* top bar */
+.topbar {
+  position: sticky; top: env(safe-area-inset-top, 0px); z-index: 10;
+  background: var(--surface); border-bottom: 1px solid var(--border);
+  padding: 10px 20px; display: flex; gap: 16px; align-items: center;
+  overflow-x: auto; white-space: nowrap;
+}
+.topbar strong { font-family: var(--font-display); font-size: 0.95rem; flex-shrink: 0; }
+.topbar nav { display: flex; gap: 14px; font-size: 0.85rem; }
+.topbar nav a { color: var(--muted); text-decoration: none; }
+.topbar nav a:hover { color: var(--accent); }
+
+/* hero */
+.hero { padding: 48px 0 28px; }
+.hero h1 { font-size: clamp(1.8rem, 5vw, 2.6rem); margin: 0 0 6px; }
+.hero .tagline { color: var(--muted); font-size: 1.05rem; margin: 0 0 24px; }
+.hero-grid {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 1px; background: var(--border); border: 1px solid var(--border); border-radius: 10px; overflow: hidden;
+}
+.hero-cell { background: var(--surface); padding: 14px 16px; min-width: 0; }
+.hero-cell .label { font-family: var(--font-mono); font-size: 0.72rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); display: block; margin-bottom: 4px; }
+.hero-cell .value { font-size: 1.02rem; }
+.hero-cell .value.fill { color: var(--muted); font-style: italic; }
+
+/* code blocks */
+.codeblock { margin: 14px 0 20px; border-radius: 10px; overflow: hidden; border: 1px solid var(--code-border); }
+.codeblock-bar {
+  background: var(--code-bg); color: var(--code-fg); display: flex; justify-content: space-between;
+  align-items: center; padding: 6px 12px; font-family: var(--font-mono); font-size: 0.72rem;
+  letter-spacing: 0.04em; text-transform: uppercase; opacity: 0.85;
+}
+.copy-btn {
+  font-family: var(--font-body); font-size: 0.78rem; text-transform: none; letter-spacing: 0;
+  background: transparent; color: var(--code-fg); border: 1px solid var(--code-border);
+  border-radius: 6px; padding: 3px 10px; cursor: pointer; opacity: 0.9;
+}
+.copy-btn:hover { opacity: 1; border-color: var(--code-fg); }
+.codeblock pre { margin: 0; background: var(--code-bg); color: var(--code-fg); padding: 14px 16px; overflow-x: auto; }
+.codeblock code { background: none; padding: 0; font-size: 0.88rem; color: inherit; }
+
+/* badges */
+.badge { font-family: var(--font-mono); font-size: 0.72rem; font-weight: 600; padding: 2px 8px; border-radius: 999px; letter-spacing: 0.03em; }
+.badge.p1 { background: color-mix(in srgb, var(--crit) 18%, transparent); color: var(--crit); }
+.badge.p2 { background: color-mix(in srgb, var(--warn) 18%, transparent); color: var(--warn); }
+.badge.p3 { background: color-mix(in srgb, var(--ok) 18%, transparent); color: var(--ok); }
+
+/* cards */
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 16px 18px; }
+.card + .card { margin-top: 12px; }
+.cards { display: grid; gap: 12px; }
+.cards.two { grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+
+/* points table-ish */
+.points-row { display: flex; justify-content: space-between; gap: 16px; align-items: baseline; padding: 10px 0; border-bottom: 1px solid var(--border); }
+.points-row:last-child { border-bottom: none; }
+.points-row .big { font-family: var(--font-mono); font-size: 1.1rem; }
+
+figure { margin: 20px 0; }
+figure svg { max-width: 100%; height: auto; display: block; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; }
+figcaption { font-size: 0.85rem; color: var(--muted); margin-top: 8px; }
+
+ul.tight { padding-left: 1.2em; }
+ul.tight li { margin: 4px 0; }
+
+footer { margin-top: 56px; padding-top: 20px; border-top: 1px solid var(--border); color: var(--muted); font-size: 0.85rem; }
+</style>
+
+<div class="topbar">
+  <strong>CIUK26 Cluster Support Challenge</strong>
+  <nav>
+    <a href="#prerequisites">Prerequisites</a>
+    <a href="#intro">Intro</a>
+    <a href="#architecture">Architecture</a>
+    <a href="#access">Access &amp; helpdesk</a>
+    <a href="#scoring">Scoring</a>
+    <a href="#stretch">CIS hardening</a>
+    <a href="#commands">Commands</a>
+  </nav>
+</div>
+
+<div class="wrap">
+  <div class="hero">
+    <h1>CIUK26 Cluster Support Challenge</h1>
+    <p class="tagline">You've inherited a small HPC cluster. It's not entirely happy. Fix it properly, and keep your ticket board honest.</p>
+    <div class="hero-grid">
+      <div class="hero-cell"><span class="label">Date</span><span class="value">Friday 4 December 2026</span></div>
+      <div class="hero-cell"><span class="label">Time</span><span class="value">10:00am - 1:00pm</span></div>
+      <div class="hero-cell"><span class="label">Location</span><span class="value">Manchester Central</span></div>
+    </div>
+  </div>
+
+  <section id="prerequisites">
+    <h2>Before the day</h2>
+    <p>Per team member, you'll need:</p>
+    <ul class="tight">
+      <li>A laptop (or similar) with a working internet connection.</li>
+      <li>Your own SSH <strong>public</strong> key, submitted to OCF in advance as part of challenge preparation - your private key never leaves your own machine, so generate it yourself rather than sharing one.</li>
+      <li>A terminal with an SSH client available - built in on macOS, Linux, and Windows.</li>
+      <li>Some familiarity with Linux and the command line - you'll be using SSH, reading logs, and managing services (<code>systemctl</code>/<code>journalctl</code>) throughout the day. You don't need to be an expert.</li>
+    </ul>
+    <p>Per team, not per person:</p>
+    <ul class="tight">
+      <li>Your team's Slack channel, joined and ready - that's where your cluster's access details (node addresses, etc.) will be sent once infrastructure is live.</li>
+    </ul>
+  </section>
+
+  <section id="intro">
+    <h2>What this challenge is</h2>
+    <p>Your team is handed a small, working Linux cluster: a login node, a management node, a workload manager node running the Slurm controller, and two compute nodes. It also comes with a handful of genuine faults already sitting on it, and a support desk where those faults arrive as tickets - exactly the way they would land on a real sysadmin's desk.</p>
+    <p>Your job for the day is to work through that ticket queue like an on-call team would: read the symptom, find the real cause, fix it properly, and update the ticket to say what you did. New tickets can also arrive during the day as things break unexpectedly, so keep an eye on the queue throughout, not just at the start.</p>
+    <p>This isn't a quiz with one right answer typed into a box. It's hands-on Linux and HPC administration - systemd, Slurm, storage, networking, monitoring, security - against a cluster that behaves like a real one, because it is one.</p>
+  </section>
+
+  <section id="architecture">
+    <h2>Your cluster, at a glance</h2>
+    <p>Each team gets its own completely separate cluster and its own ticket portal - nothing you do affects another team, and nothing they do affects you.</p>
+    <figure>
+      <svg viewBox="0 0 920 496" role="img" aria-label="Diagram showing a team's login node submitting jobs to a workload manager node (the Slurm controller), which dispatches them to two compute nodes, with a separate management node running the monitoring stack and the shared-storage NFS server, alongside the team's helpdesk which feeds a read-only view into a central organizer dashboard.">
+        <defs>
+          <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M0,0 L10,5 L0,10 z" fill="currentColor" />
+          </marker>
+        </defs>
+        <g font-family="IBM Plex Mono, monospace" font-size="12" fill="currentColor">
+
+          <rect x="30" y="30" width="560" height="296" rx="10" fill="none" stroke="currentColor" stroke-dasharray="5 4" opacity="0.5"/>
+          <text x="46" y="52" font-size="12" letter-spacing="0.04em" opacity="0.7">YOUR TEAM'S CLUSTER (one per team)</text>
+
+          <rect x="60" y="80" width="150" height="56" rx="8" fill="none" stroke="currentColor"/>
+          <text x="135" y="104" text-anchor="middle">Login node</text>
+          <text x="135" y="120" text-anchor="middle" opacity="0.6" font-size="10.5">ssh / sbatch entry point</text>
+
+          <rect x="60" y="210" width="150" height="96" rx="8" fill="none" stroke="currentColor"/>
+          <text x="135" y="234" text-anchor="middle">Management</text>
+          <text x="135" y="250" text-anchor="middle" opacity="0.6" font-size="10.5">Prometheus / Alertmanager</text>
+          <text x="135" y="264" text-anchor="middle" opacity="0.6" font-size="10.5">Grafana / Loki</text>
+          <text x="135" y="278" text-anchor="middle" opacity="0.6" font-size="10.5">+ NFS server (shared home)</text>
+
+          <rect x="260" y="140" width="140" height="70" rx="8" fill="none" stroke="currentColor"/>
+          <text x="330" y="166" text-anchor="middle">WLM</text>
+          <text x="330" y="182" text-anchor="middle" opacity="0.6" font-size="10.5">Slurm controller</text>
+          <text x="330" y="195" text-anchor="middle" opacity="0.6" font-size="10.5">(slurmctld)</text>
+
+          <rect x="450" y="80" width="140" height="56" rx="8" fill="none" stroke="currentColor"/>
+          <text x="520" y="113" text-anchor="middle">Compute-01</text>
+
+          <rect x="450" y="230" width="140" height="56" rx="8" fill="none" stroke="currentColor"/>
+          <text x="520" y="263" text-anchor="middle">Compute-02</text>
+
+          <line x1="210" y1="108" x2="260" y2="165" stroke="currentColor" marker-end="url(#arrow)"/>
+          <text x="208" y="145" font-size="10.5" opacity="0.75">submits jobs</text>
+
+          <line x1="400" y1="165" x2="450" y2="110" stroke="currentColor" marker-end="url(#arrow)"/>
+          <text x="398" y="140" font-size="10.5" opacity="0.75">dispatches</text>
+
+          <line x1="400" y1="190" x2="450" y2="250" stroke="currentColor" marker-end="url(#arrow)"/>
+          <text x="398" y="225" font-size="10.5" opacity="0.75">dispatches</text>
+
+          <circle cx="760" cy="110" r="34" fill="none" stroke="currentColor"/>
+          <text x="760" y="114" text-anchor="middle">You</text>
+
+          <rect x="700" y="200" width="150" height="60" rx="8" fill="none" stroke="var(--accent)"/>
+          <text x="775" y="226" text-anchor="middle" fill="var(--accent)">Helpdesk</text>
+          <text x="775" y="243" text-anchor="middle" opacity="0.6" font-size="10.5" fill="currentColor">your tickets live here</text>
+
+          <rect x="700" y="320" width="150" height="60" rx="8" fill="none" stroke="currentColor" opacity="0.6"/>
+          <text x="775" y="346" text-anchor="middle" opacity="0.8">Organizer</text>
+          <text x="775" y="361" text-anchor="middle" opacity="0.8">dashboard</text>
+
+          <line x1="755" y1="144" x2="775" y2="200" stroke="currentColor" marker-end="url(#arrow)"/>
+          <text x="700" y="178" font-size="10.5" opacity="0.75">view / resolve tickets</text>
+
+          <line x1="775" y1="260" x2="775" y2="320" stroke="currentColor" stroke-dasharray="4 3" marker-end="url(#arrow)" opacity="0.7"/>
+          <text x="700" y="296" font-size="10.5" opacity="0.7">read-only, all teams</text>
+
+          <rect x="250" y="390" width="160" height="56" rx="8" fill="none" stroke="currentColor" opacity="0.7"/>
+          <text x="330" y="413" text-anchor="middle" opacity="0.8">Repos mirror</text>
+          <text x="330" y="429" text-anchor="middle" opacity="0.6" font-size="10.5">shared by every team</text>
+
+          <line x1="320" y1="390" x2="300" y2="310" stroke="currentColor" stroke-dasharray="4 3" marker-end="url(#arrow)" opacity="0.6"/>
+          <text x="345" y="368" font-size="10.5" opacity="0.6">serves packages, same for all teams</text>
+        </g>
+      </svg>
+      <figcaption>Your login node submits jobs to the WLM node (the Slurm controller), which dispatches them to two compute nodes. Your management node is separate - it runs your monitoring stack and your shared home directory's NFS server, not a Slurm daemon. Separately again, your helpdesk tracks tickets you work; organizers see a read-only summary across every team, they can't see or change your cluster. The repos mirror (bottom) is shared infrastructure, not part of your own cluster - it's what supplies the software every node installs.</figcaption>
+    </figure>
+    <p>What each of your own VMs is actually for:</p>
+    <ul class="tight">
+      <li><strong>Login</strong> - your general SSH entry point, and specifically where you submit Slurm jobs from (<code>sbatch</code>/<code>srun</code> - see "Running a Slurm job" below). The compute nodes are what actually run those jobs once submitted.</li>
+      <li><strong>Management</strong> - runs your monitoring stack (Prometheus, Alertmanager, Loki, Grafana) and the NFS server behind your shared home directory. It also has Slurm's client tools installed (so <code>sinfo</code>/<code>squeue</code> work here too), but no daemon - your jobs don't actually run on it.</li>
+      <li><strong>WLM</strong> - the Slurm controller (<code>slurmctld</code>). Decides which compute node runs each job you submit; you won't normally need to log in here unless you're investigating a scheduler-related ticket.</li>
+      <li><strong>Compute-01 / Compute-02</strong> - run <code>slurmd</code> and actually execute your jobs. Slurm picks whichever one's free; you don't choose directly.</li>
+      <li><strong>Helpdesk</strong> - your ticket portal lives here (see "Your helpdesk" below for access). It also feeds a read-only summary to the organizer dashboard - they can see ticket status across every team, but can't see or change your cluster.</li>
+    </ul>
+
+    <h3>The operating system: Amazon Linux 2023</h3>
+    <p>Every node in your cluster runs Amazon Linux 2023 (AL2023) - AWS's own Linux distribution. It's free to run on AWS, optimised for EC2 (fast boot, security-focused, long-term support), and from the same RPM/<code>dnf</code> family as RHEL, Rocky and AlmaLinux - the same family a lot of real-world HPC and enterprise Linux runs on, OCF's own included, so the skills here transfer directly.</p>
+    <p><code>dnf</code> (the successor to <code>yum</code>) is the package manager:</p>
+    <div class="codeblock">
+      <div class="codeblock-bar"><span>bash</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+      <pre><code>dnf list installed        # what's installed via the package manager
+dnf search &lt;name&gt;         # find a package
+sudo dnf install &lt;name&gt;   # install a package
+sudo dnf update            # update everything</code></pre>
+    </div>
+    <p class="muted">One catch worth knowing up front: Slurm and the monitoring stack (Prometheus, Alertmanager, Loki, Grafana, node_exporter) are <strong>not</strong> installed via <code>dnf</code> on this cluster - Slurm is compiled from source, the rest are pre-built binaries extracted straight into <code>/opt/&lt;name&gt;/</code>. So <code>dnf list installed</code> / <code>rpm -qa</code> won't show any of them - that's expected, not a sign something's missing. Use <code>systemctl status &lt;service&gt;</code> or <code>which &lt;command&gt;</code> instead to confirm they're there.</p>
+
+    <h3>Where your software comes from</h3>
+    <p>A single shared "repos" server mirrors everything every cluster needs - Slurm's source code, and the Prometheus/Alertmanager/Loki/Grafana/node_exporter binaries - from the internet once, then serves it over a plain HTTP endpoint to every team's nodes. That's how Slurm ends up on your wlm/compute nodes without a <code>dnf install slurm</code> ever happening: your nodes fetch it from this internal mirror instead of needing their own direct internet access for every package. It's a single instance shared by every team, not part of your own cluster, and you won't need to touch it directly.</p>
+  </section>
+
+  <section id="access">
+    <h2>Logging in</h2>
+    <h3>Your cluster</h3>
+    <p>Each student's SSH key is added to every node in your team's cluster - login, management, wlm, and both compute nodes. You don't need to hop via another node first - connect directly to whichever one you need to investigate.</p>
+    <div class="codeblock">
+      <div class="codeblock-bar"><span>bash</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+      <pre><code>ssh -i ~/.ssh/your_key ec2-user@&lt;node-ip&gt;</code></pre>
+    </div>
+    <p>Use the same command with a different IP for any other node. Your team's node addresses and your personal key will be handed out on the day.</p>
+    <p>Once you're on a node in your cluster, you can also reach the others by short name instead of IP - e.g. <code>ssh &lt;team&gt;-login</code>, <code>ssh &lt;team&gt;-compute01</code> (using your own team's name, not literally "team"). This needs your key to be available on that first node too, which your private key deliberately isn't - so connect with agent forwarding (<code>-A</code>) instead of copying your key anywhere:</p>
+    <div class="codeblock">
+      <div class="codeblock-bar"><span>bash</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+      <pre><code>ssh -A -i ~/.ssh/your_key ec2-user@&lt;node-ip&gt;</code></pre>
+    </div>
+    <p class="muted">Without <code>-A</code> on that first connection, short-name hops to other nodes will fail with "Permission denied" - connecting directly to each node's own IP (above) always works regardless.</p>
+
+    <h3>Your helpdesk</h3>
+    <p>Your ticket queue isn't open to the public internet - it's only reachable from inside your own cluster, so open it through an SSH tunnel via your helpdesk node:</p>
+    <div class="codeblock">
+      <div class="codeblock-bar"><span>bash</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+      <pre><code>ssh -i ~/.ssh/your_key -L 8080:localhost:8080 ec2-user@&lt;your-helpdesk-node-ip&gt;</code></pre>
+    </div>
+    <p>Leave that running, then open this in your browser - <strong>not</strong> the helpdesk node's own address, your own machine's localhost via the tunnel:</p>
+    <div class="codeblock">
+      <div class="codeblock-bar"><span>url</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+      <pre><code>http://localhost:8080</code></pre>
+    </div>
+    <p class="muted">On Windows, if you've set up your SSH key inside WSL and the tunnel connects fine but the browser just times out: WSL2 runs its own virtual network, and a browser on native Windows reaching back into a port opened inside WSL depends on WSL's "localhost forwarding" bridging the two, which isn't always reliable (especially with a VPN running). If that happens, run the same SSH command from PowerShell or Windows Terminal instead (Windows' own built-in OpenSSH client) rather than from inside WSL - that avoids the WSL network boundary entirely.</p>
+    <p>Each student logs in with their own account (not a shared team login), so tickets can be assigned to a specific person. Everyone starts on the same initial password you'll be given - change yours the first time you log in. Once in, you'll see every open ticket for your cluster:</p>
+    <ul class="tight">
+      <li>The <strong>Assigned</strong> folder only shows tickets assigned to someone else on your team, not your own - that's normal helpdesk behaviour, not a bug. Check <strong>Mine</strong> for tickets assigned to you.</li>
+      <li>Open a ticket to read the reported symptom - it describes what's wrong, not the cause. Finding the cause is the job.</li>
+      <li>Each ticket's subject carries a priority prefix: <span class="badge p1">P1</span> high, <span class="badge p2">P2</span> medium, <span class="badge p3">P3</span> low.</li>
+      <li>Once you believe it's genuinely fixed, leave a short reply saying what you changed, then mark it <strong>Closed</strong>.</li>
+      <li>Don't close a ticket speculatively. Closing it is a claim that the fix is real and will still be true later - see Scoring below for why that matters.</li>
+      <li>New tickets can appear during the day. Check back periodically rather than only at the start.</li>
+      <li>If you notice two or more open tickets are really reports of the <strong>same</strong> underlying problem, don't re-diagnose it from scratch each time: switch the reply composer from "Reply" to <strong>"Note"</strong> on whichever one you fix first, and summarise the root cause and fix there as an internal note (your team only sees it) - then close the others, referencing that note. A normal closing <strong>reply</strong> mentioning the duplicate doesn't count for the automated check below - only one of the tickets needs the actual internal note, but it has to be a genuine Note, not a Reply. This is itself worth points, separately from the fix. A note existing is checked automatically, but OCF challenge managers will also spot-check several teams' notes by hand during the event to confirm they're genuinely useful - a one-word note to game the automated check won't hold up to that.</li>
+    </ul>
+  </section>
+
+  <section id="scoring">
+    <h2>How points are awarded</h2>
+    <p>Scoring happens after the challenge ends, and it checks what's actually true on your systems - not what you said in a ticket. Two separate pools of points, weighted deliberately so one matters much more than the other:</p>
+    <div class="cards">
+      <div class="card">
+        <div class="points-row"><span><strong>Fixes that actually work</strong><br><span class="muted">the large majority of your score</span></span><span class="big">90%</span></div>
+        <p class="muted" style="margin:8px 0 0;">Each ticket has a real check behind it - for example, is the broken service actually running correctly. Organizers reboot your nodes first, then run these checks. A fix that only works until the next reboot doesn't count - the same principle real sysadmin certification exams use.</p>
+      </div>
+      <div class="card">
+        <div class="points-row"><span><strong>Keeping your ticket board honest</strong><br><span class="muted">smaller, but real marks</span></span><span class="big">10%</span></div>
+        <p class="muted" style="margin:8px 0 0;">Every team starts with full marks on this. For each ticket where your ticket status disagrees with reality, you lose some of it - in <em>either</em> direction: a fix that's genuinely done but the ticket's still open, or a ticket you closed where the fix didn't actually hold up.</p>
+      </div>
+    </div>
+    <p>One more thing, regardless of whether you complete everything from your ticket board: post a short report to your Slack channel before time's up, covering what you completed, what you didn't get to, and a brief summary. Keep it concise and creative - maximum 2 pages. Worth 5 points on its own - not checked automatically, reviewed by OCF challenge managers afterwards.</p>
+
+    <h3>You're encouraged to reboot</h3>
+    <p>Rebooting a node you're working on is explicitly allowed, and worth doing yourself before you call a ticket fixed - it's the fastest way to check your fix will still be true when organizers check it later.</p>
+
+    <h3>Grading: what happens at 1:00pm</h3>
+    <p>At 1:00pm prompt, OCF will start a grading run against your cluster - once only, there's no second attempt. The first thing it does is reboot every node in your cluster, so this is the point where anything that only worked until the next reboot stops counting. Please don't try to reconnect once that reboot happens - the challenge is over at that point, and nothing you do afterwards is part of what gets scored.</p>
+    <p>Before 1:00pm, make sure you've:</p>
+    <ul class="tight">
+      <li>Rebooted each node in your cluster yourself at least once, and confirmed your fixes are still in place afterwards.</li>
+      <li>Left your ticket board matching reality (see "Keeping your ticket board honest" above) - whatever's true at the moment of that reboot is what gets scored, not what you were partway through.</li>
+    </ul>
+    <p class="muted">A fix that doesn't survive a reboot scores the same as no fix at all - 0 points for that ticket.</p>
+  </section>
+
+  <section id="stretch">
+    <h2>CIS Level 1 hardening</h2>
+    <p>This arrives as two tickets: first get Ansible working on the management node (see "Need Ansible on the management node"), then a second ticket, "CIS Level 1 hardening on the management VM", asks for exactly what a real stakeholder would ask for - get a hardening report with as few failures as possible.</p>
+
+    <h3>Background: OpenSCAP and CIS Level 1</h3>
+    <p><strong>OpenSCAP</strong> is an open-source compliance scanner - it checks a system against a defined set of security rules (a "profile") and reports which ones pass and which fail, without changing anything itself. It's genuinely used in real enterprise and government environments to prove a system meets a security standard, not just a training exercise.</p>
+    <p><strong>CIS</strong> (Center for Internet Security) publishes benchmark documents - detailed, industry-standard hardening recommendations for a given OS. Most CIS benchmarks come in two levels: <strong>Level 1</strong> is the baseline - practical hardening that shouldn't break normal functionality or usability - and <strong>Level 2</strong> is stricter, aimed at high-security environments where some functionality/convenience trade-offs are acceptable. This ticket is scoped to Level 1.</p>
+    <p>The profile you need is the one whose id is <code>xccdf_org.ssgproject.content_profile_cis_server_l1</code> - that's the genuine CIS Level 1 Server benchmark for Amazon Linux 2023, not to be confused with AWS's own generic "Standard" profile (a different, non-CIS-branded profile that also exists for this OS). Finding the right profile, the scanner, and the content that actually has it is part of the challenge - we're not giving download/install instructions here.</p>
+    <p class="muted">One thing worth knowing up front so you don't lose time on it: the distro's own packaged content for this OS doesn't include this profile at all - installing the obvious package won't get you there. The real content has to be sourced from the upstream project directly and built from source (no ready-made download exists for it). Exactly how is for you to work out.</p>
+    <p class="muted"><strong>Minimum functionality requirement:</strong> at grading time, a real Slurm job must actually be submittable from your login node and run to completion on a compute node, with its output visible on your shared home directory - genuinely working end to end, not just surviving your own hardening changes. If that isn't working for any reason - including an unrelated, still-unfixed earlier ticket such as a compute node's hostname or your NFS export - every failure-count tier below scores 0, regardless of how low your real failure count is.</p>
+
+    <p>Scoring breakdown (not in the ticket itself - a real business ask doesn't come with a marking scheme attached):</p>
+    <ul class="tight">
+      <li>Put together some genuine, reusable automation that does the hardening - any tool is fine (a shell script, an Ansible role, Python, whatever), kept anywhere reasonable under your home directory - 2 points just for it existing.</li>
+      <li>Run the real scan yourself at least once (evidenced by a genuine report for the real profile somewhere on your box) - 2 points.</li>
+      <li>Share your report in your team's Slack channel - 2 points. Not checked automatically; awarded by OCF challenge managers reviewing your channel.</li>
+      <li>The rest is scored on how much your automation actually improves compliance against the real CIS Level 1 profile above. Points awarded by tier, each one on top of the last:
+        <ul class="tight">
+          <li>Fewer than 50 failures - 2 points</li>
+          <li>Fewer than 40 failures - 2 points</li>
+          <li>Fewer than 30 failures - 2 points</li>
+          <li>Fewer than 20 failures - 2 points</li>
+          <li>Fewer than 10 failures - 2 points</li>
+        </ul>
+      </li>
+    </ul>
+    <p class="muted">That's 16 points total if you clear every tier - on top of the core tickets, not instead of them. There's no required tool or file path for your automation or its report - scoring looks for genuine, reusable work wherever you've put it, not a specific convention. Scoring runs its own independent scan against its own copy of the real content, not anything on your box, so there's nothing to gain from editing a report or scan results yourself - the failure-count tiers can't be influenced by anything you place on disk. All five failure-count tiers also require the minimum functionality requirement above to still hold - a lower failure count doesn't score if Slurm genuinely isn't working end to end at grading time, whatever the cause.</p>
+  </section>
+
+  <section id="commands">
+    <h2>Useful commands</h2>
+
+    <h3>Checking a service</h3>
+    <div class="codeblock">
+      <div class="codeblock-bar"><span>bash</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+      <pre><code>systemctl status &lt;service&gt;
+journalctl -u &lt;service&gt; -n 50 --no-pager</code></pre>
+    </div>
+
+    <h3>After changing a service's config or unit file</h3>
+    <div class="codeblock">
+      <div class="codeblock-bar"><span>bash</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+      <pre><code>sudo systemctl daemon-reload
+sudo systemctl restart &lt;service&gt;</code></pre>
+    </div>
+
+    <h3>Running a Slurm job</h3>
+    <p>Do this from your <strong>login</strong> node - you submit jobs from here, and Slurm (via the <code>wlm</code> node) picks a compute node to actually run them. A minimal test job:</p>
+    <div class="codeblock">
+      <div class="codeblock-bar"><span>bash</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+      <pre><code>cat &gt; my_job.sh &lt;&lt;'EOF'
+#!/bin/bash
+#SBATCH --job-name=test
+#SBATCH --output=test.out
+#SBATCH --ntasks=1
+hostname
+sleep 10
+EOF
+
+sbatch my_job.sh       # submit it - prints a job ID
+squeue                 # watch it move from PD (pending) to R (running)
+cat test.out           # once it finishes, shows which compute node ran it</code></pre>
+    </div>
+    <p>Other useful commands:</p>
+    <div class="codeblock">
+      <div class="codeblock-bar"><span>bash</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+      <pre><code>sinfo                  # node states - idle/down/unknown per partition
+srun --pty bash        # interactive session on a compute node, via Slurm
+scancel &lt;job-id&gt;       # cancel a job</code></pre>
+    </div>
+
+    <h3>Checking a fix survives a reboot</h3>
+    <div class="codeblock">
+      <div class="codeblock-bar"><span>bash</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+      <pre><code>sudo reboot
+# wait a minute, log back in, then recheck the service</code></pre>
+    </div>
+
+    <h3>Need help?</h3>
+    <p>Message the <strong>CIUK26-onsite-challenges</strong> Slack channel. If it's regarding cluster access problems or similar, you can message on your team's private Slack channel. An OCF representative will be available to talk to directly in the challenge room, and we'll try to get round and talk to all the teams during the challenge.</p>
+    <p><strong>Requests for help:</strong> we may be unable to answer questions sent in your team's private Slack channel if answering would give your team an advantage over others.</p>
+
+    <h3>Use of AI tools</h3>
+    <p>AI usage is permitted (ChatGPT, Claude, Copilot, or similar) during the challenge. Follow the usual essential rules for using it: don't submit any credentials or sensitive/personally-identifiable information to it. If you do use AI assistance, acknowledge it on any internal or external documentation (tickets, reports etc).</p>
+    <p class="muted">Use it with caution. Understand what a suggested command or change will actually do, and how you'd revert it, before you run it. If you accidentally break your cluster, it will cost you time and points.</p>
+  </section>
+
+  <footer>CIUK26 Cluster Support Challenge - student guide.</footer>
+</div>
+
+<script>
+function copyCode(btn) {
+  var block = btn.closest('.codeblock').querySelector('code');
+  var text = block.textContent;
+  function showCopied() {
+    var original = btn.textContent;
+    btn.textContent = 'Copied';
+    setTimeout(function () { btn.textContent = original; }, 1500);
+  }
+  function showFailed() {
+    var original = btn.textContent;
+    btn.textContent = 'Select + Ctrl/Cmd-C';
+    setTimeout(function () { btn.textContent = original; }, 2000);
+  }
+  // The modern Clipboard API is often blocked in a sandboxed iframe
+  // (e.g. when this page is embedded as a published artifact) without
+  // throwing a catchable rejection in every browser - so always fall
+  // back to the older execCommand('copy'), which tends to still work in
+  // more restricted contexts, rather than assuming the fallback is rare.
+  function fallbackCopy() {
+    selectText(block);
+    try {
+      if (document.execCommand('copy')) {
+        window.getSelection().removeAllRanges();
+        showCopied();
+      } else {
+        showFailed();
+      }
+    } catch (e) {
+      showFailed();
+    }
+  }
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(showCopied, fallbackCopy);
+  } else {
+    fallbackCopy();
+  }
+}
+function selectText(node) {
+  try {
+    var range = document.createRange();
+    range.selectNodeContents(node);
+    var sel = window.getSelection();
+    sel.removeAllRanges();
+    sel.addRange(range);
+  } catch (e) {}
+}
+</script>
