@@ -35,6 +35,7 @@ Post-reboot status checked 10:30-10:38 UTC with `verify.sh` and a Slurm job from
 - 10:27 wlm: `chmod 0400 /etc/munge/munge.key`; `munge -n | unmunge` Success. (Claude)
 - ~10:29 wlm + mgmt rebooted by a teammate: all of the above held (munge up at boot, prometheus/loki 0 restarts, export rw).
 - 10:33 mgmt: /etc/chrony.conf replaced with wlm's copy (restores `sourcedir /run/chrony.d`, drops `server 192.0.2.1`); synchronized: yes. The file had been changed at 09:44 today, an injected fault. (Claude)
+- ~11:05 mgmt: pre-reboot checks of the files harden.sh changed after the 10:29 boot (fstab, sshd drop-in, sudoers, sysctl.conf, PAM, modprobe.d and more). `findmnt --verify` clean, `sshd -t` OK, `visudo -c` OK. The `sysctl -p /etc/sysctl.conf` load test returned rc=0; it re-applied the values harden.sh had already set, so nothing changed. The only fstab change is `/dev/shm` `nodev,nosuid,noexec`, already live. Login: no file in /etc changed since its 09:34 boot. (Claude, 08)
 - Teammates: compute hostnames (~10:23, ticket P1 Student 1), mgmt /etc/hosts Ansible block (10:26), dnf.conf + ansible install (10:31), Alertmanager (10:21, closed by Student 3), `~/cis-hardening` on mgmt (10:26).
 
 ## Ticket map (10:35)
