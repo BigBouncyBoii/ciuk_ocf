@@ -41,14 +41,14 @@ Reboot-verified means the fix still worked after the 10:46 reboot of all five no
 | #3 [P2] Cannot write to shared home | /etc/exports `ro` -> `rw` | reboot-verified | closed |
 | #4 Compute node unreachable by hostname | mgmt resolv.conf -> systemd-resolved; /etc/hosts block | reboot-verified | closed, **holds the Note** |
 | #10 ssh wlm fails to resolve | WLM-specific duplicate of #5 | reboot-verified | closed, cites the note on #4 |
-| #5 Cannot SSH to nodes by name | duplicate of #4 | reboot-verified | **check it is closed, citing the Note** |
+| #5 Cannot SSH to nodes by name | duplicate of #4 | reboot-verified | closed; needs a Reply citing the Note on #4 (step 3) |
 | #6 Default account passwords | each FreeScout password changed | done (all six accounts) | check closed |
 | #7 Need Ansible on mgmt | ansible + ansible-core installed, dnf.conf fixed | reboot-verified 10:46 (`ansible [core 2.15.3]`) | closed |
 | #8 CIS L1 hardening | `~/cis-hardening` | clean scan after the 10:46 reboot, no re-apply: **7 failures**; new one `rsyslog_files_groupownership`: after boot `/var/log/cloud-init.log` (referenced by `/etc/rsyslog.d/21-cloudinit.conf`) was group `adm`; 08 is making the fix persistent | close now (7 is under 10 and held across a reboot); 08's fix only widens the margin |
 | #9 Mgmt clock won't sync | chrony.conf restored from wlm | reboot-verified 10:46 (synced) | closed |
-| [#12 Loki keeps restarting](tickets/12-loki-keeps-restarting/README.md) | corrected invalid duration | reboot-verified | confirm closure |
+| [#12 Loki keeps restarting](tickets/12-loki-keeps-restarting/README.md) | corrected invalid duration | reboot-verified | closed; needs a Reply (step 3) |
 | [#13 Auth log not reaching Loki](tickets/13-auth-log-not-reaching-loki/README.md) | mgmt only: ACL `u:loki:r--` on /var/log/secure (Promtail runs as `loki`); same grant in the logrotate postrotate hook (James, 11:28) | working: last denial 11:28:37, new sshd and sudo lines in Loki 11:34-11:36; CIS scan 11:36 still 6 (f0); **not reboot-tested yet** | closed by Student 3; re-check at 12:15 |
-| Prometheus / wlm munge (no tickets yet) | units, durations, key 0400 | reboot-verified | close with 08's drafts in `tickets/pending-replies.md` when they arrive |
+| #11 Munge key permissions, #14 Prometheus won't start | key 0400 on wlm; `scrape_interval: 15s` | reboot-verified (fixed 10:27, before the tickets arrived) | closed; #14 needs a Reply (step 3) |
 | Login node | nothing changed | rebooted 10:46, all checks pass | n/a |
 
 The 6 remaining CIS failures are the deliberate exclusions: `service_nfs_disabled`, `service_rpcbind_disabled`, `selinux_confinement_of_daemons`, `mount_option_tmp_noexec`, `accounts_password_pam_retry`, `rsyslog_remote_loghost`. `selinux_state` is `notselected` in this profile, so SELinux stays Permissive (switching to Enforcing makes the organizers raise an extra Alertmanager ticket; whether that ticket is scored is unknown, so it is the team's call, not a CIS need).
