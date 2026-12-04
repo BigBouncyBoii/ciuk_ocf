@@ -5,27 +5,24 @@ Unlike the other tickets, this was a business compliance request rather than a b
 Because Amazon Linux 2023's default security scanner package does not include the CIS Level 1 profile, we built the official upstream OpenSCAP benchmark from source and wrote reusable scripts on the management node to apply the settings and re-run scans cleanly.
 
 Summary of results:
-- Cut failed security checks from 101 down to 6 (238 out of 244 passing, 97.5%).
-- CIS scoring is tiered in blocks of 10, so 6 failures already puts us in the highest possible tier (under 10 failures). Going from 6 down to 0 earns zero extra points, while breaking Slurm or NFS would forfeit all compliance tier points.
+- Cut failed security checks from 101 down to 5 (239 out of 244 passing, 98.0%), after also applying persistent noexec on /tmp (mount_option_tmp_noexec) to widen our safety margin.
+- CIS scoring is tiered in blocks of 10, so 5 failures puts us comfortably inside the highest possible tier (under 10 failures). Going from 5 down to 0 earns zero extra points, while breaking Slurm or NFS would forfeit all compliance tier points.
 - Shared the HTML scan report in #ucluster-too.
-- Verified that all management services, shared NFS storage, and end-to-end Slurm jobs survive a full cluster reboot. (Our 10:46 reboot showed 1 extra failure because cloud-init resets its log file permissions on boot; we added a persistent cloud-init config fix to be verified in the 12:15 reboot.)
+- Verified that all management services, shared NFS storage, and end-to-end Slurm jobs survive a full cluster reboot. (Our 10:46 reboot showed 1 extra failure because cloud-init resets its log file permissions on boot; we added a persistent cloud-init config fix, plus the /tmp noexec entry, to be verified in the final reboot.)
 
-Why the remaining 6 checks were intentionally skipped (and should not be changed):
+Why the remaining 5 checks were intentionally skipped (and should not be changed):
 
 1. Disable NFS server (service_nfs_disabled)
-   CIS recommends turning off NFS on general servers, but the management node serves /home/shared over NFS to the login and compute nodes. Disabling it immediately breaks shared storage and fails the mandatory Slurm job grading check.
+   CIS recommends turning off NFS on general servers, but the management node serves /home/shared over NFS to the login and compute nodes. Disabling it immediately breaks shared storage, breaks Ticket #3, and fails the mandatory Slurm job grading check (which zeroes out all CIS tier points).
 
 2. Disable rpcbind (service_rpcbind_disabled)
-   Required by the NFS server stack. Turning it off breaks the /home/shared NFS export.
+   Directly required by nfs-server.service and rpc-statd.service via rpcbind.socket. Turning it off risks breaking the /home/shared NFS export on boot.
 
 3. Confine all daemons under SELinux (selinux_confinement_of_daemons)
-   The cluster runs custom monitoring and HPC daemons (Grafana, Promtail, Munge, AWS SSM agent, acpid) that do not ship with confined SELinux policies on Amazon Linux 2023. Forcing confinement or SELinux enforcing risks blocking essential cluster services.
+   The cluster runs 9 custom monitoring and HPC daemons (Grafana, Promtail, Loki, Prometheus, Alertmanager, Munge, AWS SSM agent, acpid, systemd-inhibit) in unconfined_service_t without stock confined SELinux policies on Amazon Linux 2023. Forcing custom confinement or relabeling /opt risks blocking essential cluster services.
 
-4. Block running executables in /tmp (mount_option_tmp_noexec)
-   Mounting /tmp with noexec can break temporary build tools, installers, and helper scripts (including Ansible and package tasks). Since we are already well under the 10-failure top tier, the risk outweighs the benefit.
+4. Password retry count PAM check (accounts_password_pam_retry)
+   This security control is actually already enabled (retry=3 is set in /etc/pam.d/system-auth, /etc/pam.d/password-auth, and /etc/security/pwquality.conf). The upstream OVAL check hard-requires Red Hat authselect (oval:ssg-enable_authselect:def:1), which Amazon Linux 2023 does not use by default. Forcing authselect rewrites /etc/pam.d/* and risks locking out SSH and sudo for zero real security gain.
 
-5. Password retry count PAM check (accounts_password_pam_retry)
-   This security control is actually already enabled (retry=3 is set in /etc/pam.d/system-auth and /etc/security/pwquality.conf). The scanner only reports a failure because the upstream check expects Red Hat authselect symlinks that Amazon Linux 2023 does not use by default. Rewiring PAM to satisfy the check risks breaking logins and sudo for no real security gain.
-
-6. Send rsyslog to a remote syslog server (rsyslog_remote_loghost)
+5. Send rsyslog to a remote syslog server (rsyslog_remote_loghost)
    Our cluster already centralizes logs using Promtail and Loki instead of traditional remote syslog, and there is no external syslog server to forward to.

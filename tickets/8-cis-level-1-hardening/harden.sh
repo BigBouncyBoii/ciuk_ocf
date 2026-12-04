@@ -98,6 +98,12 @@ PYEOF
   if mountpoint -q /dev/shm; then
     mount -o remount,nodev,nosuid,noexec /dev/shm
   fi
+  if ! grep -qE '^[[:space:]]*[^#].*[[:space:]]/tmp[[:space:]]' /etc/fstab; then
+    echo "tmpfs /tmp tmpfs defaults,nodev,nosuid,noexec 0 0" >> /etc/fstab
+  fi
+  if mountpoint -q /tmp; then
+    mount -o remount,nodev,nosuid,noexec /tmp
+  fi
 }
 
 # -----------------------------------------------------------------------------

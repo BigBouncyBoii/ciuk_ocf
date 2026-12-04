@@ -7,7 +7,7 @@
 ## Shift Scorecard
 
 - **Tickets Resolved:** 14 / 15 closed (`#1`–`#14`); `#15` (`SELinux is not enforcing`) active / in progress
-- **CIS Level 1 (`management`):** 101 -> **6 failures** (**238 / 244 passing, 97.5%** — top `<10` tier)
+- **CIS Level 1 (`management`):** 101 -> **5 failures** (**239 / 244 passing, 98.0%** — top `<10` tier)
 - **Reboot Verification:** Full 5-node simultaneous rehearsal reboot completed at **10:46 UTC** with zero failed systemd units *(final reboot verification pending)*
 - **End-to-End Slurm + NFS:** Verified real `sbatch` jobs submitted from `login`, executed across `compute01`/`compute02`, writing cleanly to `/home/shared`
 
@@ -35,7 +35,7 @@
 
 ### Security Compliance — `#8 [P3]` CIS Level 1 Hardening (`management`)
 - **Approach:** Since AL2023's packaged SCAP content omits `xccdf_org.ssgproject.content_profile_cis_server_l1`, we built upstream `ComplianceAsCode/content` **`v0.1.83`** from source for `al2023` and created reusable scripts (`build_scap_content.sh`, `harden.sh`, `scan.sh`) under `/home/ec2-user/cis-hardening/`.
-- **Outcome:** Cut failures from **101** (`143/244` pass) to **6** (`238/244` pass, **97.5%**), clearing the highest `<10` tier while keeping all 14 services, NFS, and Slurm E2E healthy. HTML scan report shared in `#ucluster-too`.
+- **Outcome:** Cut failures from **101** (`143/244` pass) to **5** (`239/244` pass, **98.0%**, including persistent `noexec` on `/tmp`), clearing the highest `<10` tier with a 4-rule safety margin while keeping all 14 services, NFS, and Slurm E2E healthy. HTML scan report shared in `#ucluster-too`.
 - **Reboot catch:** Our `10:46 UTC` clean-boot scan surfaced a 7th failure because `cloud-init` resets its log file group to `adm` on boot; added `/etc/cloud/cloud.cfg.d/99_cis_logperms.cfg` (`syslog_fix_perms: root:root`) to persist the 6-failure result across reboots *(to be confirmed in the final reboot)*.
 
 ---
@@ -45,13 +45,12 @@
 ### Active Ticket
 - **#15 [P2] SELinux is not enforcing:** Arrived `11:49 UTC` — `[update status once fixed and reboot-verified]`.
 
-### 6 Intentionally Skipped CIS Checks (`management`)
-Because CIS scoring caps at `<10` failures and forfeits all tier points if Slurm/NFS fails, we kept six checks intentionally skipped rather than risking live cluster breakage:
-1. **Disable NFS (`service_nfs_disabled`) & rpcbind (`service_rpcbind_disabled`) (2 checks):** Required to serve `/home/shared` to login and compute nodes; disabling breaks shared storage and fails the mandatory Slurm grading check.
-2. **SELinux daemon confinement (`selinux_confinement_of_daemons`):** Custom `/opt/` monitoring and HPC daemons (`grafana`, `promtail`, `munged`, `amazon-ssm-agent`, `acpid`) do not ship with confined AL2023 policies.
-3. **No-execute `/tmp` (`mount_option_tmp_noexec`):** Kept executable so temporary build, package, and Ansible helper scripts do not break.
-4. **Password retry PAM check (`accounts_password_pam_retry`):** `retry=3` is already enabled in `/etc/pam.d/system-auth` and `/etc/security/pwquality.conf`; the scanner flags it only because upstream expects Red Hat `authselect` symlinks not used on AL2023.
-5. **Remote rsyslog server (`rsyslog_remote_loghost`):** Central logging uses Promtail -> Loki rather than remote syslog, and there is no external syslog host.
+### 5 Intentionally Skipped CIS Checks (`management`)
+Because CIS scoring caps at `<10` failures and forfeits all tier points if Slurm/NFS fails, we kept five checks intentionally skipped rather than risking live cluster breakage:
+1. **Disable NFS (`service_nfs_disabled`) & rpcbind (`service_rpcbind_disabled`) (2 checks):** Required to serve `/home/shared` to login and compute nodes (`nfs-server.service` depends on `rpcbind.socket`); disabling breaks shared storage and fails the mandatory Slurm grading check.
+2. **SELinux daemon confinement (`selinux_confinement_of_daemons`):** 9 custom `/opt/` monitoring and HPC daemons (`grafana`, `promtail`, `loki`, `prometheus`, `alertmanager`, `munged`, `amazon-ssm-agent`, `acpid`, `systemd-inhibit`) run in `unconfined_service_t` without stock AL2023 policies.
+3. **Password retry PAM check (`accounts_password_pam_retry`):** `retry=3` is already enabled in `/etc/pam.d/system-auth`, `/etc/pam.d/password-auth`, and `/etc/security/pwquality.conf`; the upstream OVAL rule hard-requires Red Hat `authselect` (`oval:ssg-enable_authselect:def:1`), which AL2023 does not use by default.
+4. **Remote rsyslog server (`rsyslog_remote_loghost`):** Central logging uses Promtail -> Loki rather than remote syslog, and there is no external syslog host.
 
 ### Other Observed Items Deliberately Left Untouched
 - **Non-management Promtail (`login`, `wlm`, `compute01/02`):** Shipped pointing at `localhost:3100` (Loki runs on `management` only) without `/var/log/secure` ACLs. Unticketed from the base image; left scoped to `management` (`#13`) to avoid unnecessary cross-node risk.
