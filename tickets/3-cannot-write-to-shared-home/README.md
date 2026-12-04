@@ -34,4 +34,3 @@ Result: `/export/home_shared *(rw,sync,no_subtree_check)`. The change persists b
 ## Notes / follow-ups
 - The export is still open to `*`. Restricting it to the cluster subnet (`10.8.1.0/24`) would be tighter. Worth doing alongside the CIS hardening ticket.
 - Backup of the original file: `/etc/exports.bak-ciuk26` on management.
-- AI assistance (Claude) was used for diagnosis and for running these changes.

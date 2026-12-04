@@ -36,4 +36,3 @@ The cloud-init drop-in is a safeguard so cloud-init never puts the AWS default h
 ## Notes
 - The `(InvalidAccount)` reason that briefly shows in `squeue` is harmless. With `priority/multifactor` and no accounting database, the main scheduler reports it, but the backfill scheduler starts the job within about 30s. Not a fault.
 - Getting jobs to finish end to end also needed the NFS fix in `ticket-03-nfs-readonly.md` (helpdesk #3).
-- AI assistance (Claude) was used for diagnosis and for running these changes.
