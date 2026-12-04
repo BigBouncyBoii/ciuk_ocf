@@ -47,6 +47,7 @@ Reboot-verified means the fix still worked after the 10:46 reboot of all five no
 | #8 CIS L1 hardening | `~/cis-hardening` | clean scan after the 10:46 reboot, no re-apply: **7 failures**; new one `rsyslog_files_groupownership`: after boot `/var/log/cloud-init.log` (referenced by `/etc/rsyslog.d/21-cloudinit.conf`) was group `adm`; 08 is making the fix persistent | close now (7 is under 10 and held across a reboot); 08's fix only widens the margin |
 | #9 Mgmt clock won't sync | chrony.conf restored from wlm | reboot-verified 10:46 (synced) | closed |
 | [#12 Loki keeps restarting](tickets/12-loki-keeps-restarting/README.md) | corrected invalid duration | reboot-verified | confirm closure |
+| [#13 Auth log not reaching Loki](tickets/13-auth-log-not-reaching-loki/README.md) | mgmt only: ACL `u:loki:r--` on /var/log/secure (Promtail runs as `loki`); same grant in the logrotate postrotate hook (James, 11:28) | working: last denial 11:28:37, new sshd and sudo lines in Loki 11:34-11:36; CIS scan 11:36 still 6 (f0); **not reboot-tested yet** | closed by Student 3; re-check at 12:15 |
 | Prometheus / wlm munge (no tickets yet) | units, durations, key 0400 | reboot-verified | close with 08's drafts in `tickets/pending-replies.md` when they arrive |
 | Login node | nothing changed | rebooted 10:46, all checks pass | n/a |
 
@@ -61,6 +62,7 @@ The 6 remaining CIS failures are the deliberate exclusions: `service_nfs_disable
 5. **12:15 final reboot** of all five, same checks as step 2, plus:
    - poll Loki `/ready` from first SSH contact and record time-to-ready (only known to be under ~3.5 min);
    - CIS scan with **no** `harden.sh` re-run, to prove 08's `syslog_fix_perms: root:root` fix (expect 6);
+   - #13 on mgmt: `getfacl -cp /var/log/secure` still shows `user:loki:r--`; no `open /var/log/secure: permission denied` in `journalctl -u promtail -b`; `logger -p authpriv.notice` marker found in Loki `{job="auth"}`;
    - Slack CIS post: use `check-report.html` (10:51 scan on the 10:46 boot, 6 failures, no re-run) now, or the 12:15 scan's report after. Not `cis-report.html`, which followed a `harden.sh` re-run.
 6. **12:35 freeze**: no more changes. Reconcile the board with reality. Post the Slack report by 12:50.
 
