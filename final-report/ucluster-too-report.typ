@@ -251,15 +251,22 @@ The clean post-reboot HTML scan (`final-post-reboot-report.html`, 12:14 UTC) was
   ],
 )
 
-#v(3pt)
-#section-head("04", "Shift Timeline, Summary & Lessons Learned")
+#v(2pt)
+#section-head("04", "Cluster Architecture & Ticket Fault Map")
+
+#align(center)[
+  #image("cluster-fault-map.svg", width: 100%)
+]
+
+#v(2pt)
+#section-head("05", "Shift Timeline, Summary & Lessons Learned")
 
 #block(
   width: 100%,
   fill: rgb("#F8FAFC"),
   stroke: 0.5pt + border,
   radius: 3pt,
-  inset: (x: 7pt, y: 6pt),
+  inset: (x: 6pt, y: 4.5pt),
 )[
   #grid(
     columns: (1fr, 1fr, 1fr, 1fr, 1fr, 1fr),
@@ -270,27 +277,27 @@ The clean post-reboot HTML scan (`final-post-reboot-report.html`, 12:14 UTC) was
       ("12:01", "Caught & cleared OCF load-test sabotage (~80s)"),
       ("12:11", "Simultaneous 5-node SELinux Enforcing reboot"),
       ("12:14", "Clean 239/5 CIS scan + Slurm Jobs 33 & 34 OK"),
-      ("12:35", "Change freeze · 16/16 closed · 12:58 disconnect"),
+      ("12:35", "Change freeze · 16/16 closed · 12:39 reboot #3"),
     ).map(((t, desc)) => [
-      #text(font: "IBM Plex Mono", size: 7.4pt, weight: "bold", fill: teal)[#t UTC] \
-      #text(size: 6.9pt, fill: slate)[#desc]
+      #text(font: "IBM Plex Mono", size: 7.2pt, weight: "bold", fill: teal)[#t UTC] \
+      #text(size: 6.7pt, fill: slate)[#desc]
     ]))
   )
 ]
 
-#v(3pt)
-*Summary:* Starting with a read-only sweep across all five nodes paid huge dividends — we spotted three silent faults (Loki, Prometheus, WLM `munge`) before their tickets even landed and recognized the shared config-duration failure pattern immediately. Keeping backups of every modified config in `/root/ciuk-backup/`, coordinating node ownership via Git (`PLAN.md` / `FINDINGS.md`), and refusing to call anything "done" until it survived a simultaneous 5-node reboot with *zero* re-apply directly caught the `cloud-init` CIS regression and let us pre-relabel `/opt/alertmanager` so SELinux Enforcing caused zero service disruption.
+#v(2pt)
+*Summary:* Starting with a read-only sweep across all five nodes caught three silent faults (Loki, Prometheus, WLM `munge`) ahead of their tickets and exposed the shared duration-syntax pattern early. Backing up every modified file in `/root/ciuk-backup/`, coordinating node claims in Git (`PLAN.md` / `FINDINGS.md`), and testing clean-boot persistence across three simultaneous 5-node reboots with *zero* re-apply caught the `cloud-init` CIS drift and let us pre-relabel `/opt/alertmanager` for zero-downtime SELinux Enforcing.
 
-#v(6pt)
+#v(4pt)
 #block(
   width: 100%,
   fill: rgb("#EFF6FF"),
   stroke: (left: 3pt + rgb("#2563EB"), rest: 0.5pt + rgb("#BFDBFE")),
   radius: 3pt,
-  inset: (x: 8pt, y: 6pt),
+  inset: (x: 8pt, y: 5pt),
 )[
-  #text(weight: "bold", size: 8pt, fill: rgb("#1E3A8A"))[AI Assistance Acknowledgement:]
-  #text(size: 7.9pt, fill: rgb("#1E293B"))[
+  #text(weight: "bold", size: 7.8pt, fill: rgb("#1E3A8A"))[AI Assistance Acknowledgement:]
+  #text(size: 7.7pt, fill: rgb("#1E293B"))[
     AI tools (Claude and Gemini) were used during this challenge for cluster diagnostics, drafting hardening and verification scripts, documentation, and preparing this summary report. All configuration changes were reviewed and verified by the team against live cluster state and simultaneous full-cluster reboots.
   ]
 ]

@@ -1,0 +1,130 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 228" width="820" height="228">
+  <defs>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#0D9488"/>
+    </marker>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#64748B"/>
+    </marker>
+    <style>
+      .title { font-family: "IBM Plex Sans", sans-serif; font-weight: 700; font-size: 11px; fill: #0F172A; }
+      .sub { font-family: "IBM Plex Mono", monospace; font-size: 8.5px; fill: #64748B; }
+      .pill-txt { font-family: "IBM Plex Mono", monospace; font-weight: 700; font-size: 8.3px; }
+      .edge-lbl { font-family: "IBM Plex Mono", monospace; font-size: 8px; fill: #475569; font-weight: 600; }
+      .banner-txt { font-family: "IBM Plex Mono", monospace; font-weight: 700; font-size: 9px; fill: #166534; }
+    </style>
+  </defs>
+
+  <!-- Outer Cluster Frame (5 AL2023 Nodes) -->
+  <rect x="4" y="4" width="656" height="220" rx="8" fill="#F8FAFC" stroke="#0D9488" stroke-width="1.4" stroke-dasharray="5 3"/>
+  <!-- Cluster-wide #15 SELinux Enforcing banner -->
+  <rect x="14" y="10" width="636" height="20" rx="4" fill="#DCFCE7" stroke="#86EFAC" stroke-width="0.9"/>
+  <text x="332" y="23.5" text-anchor="middle" class="banner-txt">CLUSTER-WIDE (ALL 5 NODES):  #15 SELinux Enforcing (restorecon -RF, 0 AVC denials, 3× simultaneous reboots)</text>
+
+  <!-- ===== LOGIN NODE ===== -->
+  <rect x="14" y="40" width="144" height="82" rx="6" fill="#FFFFFF" stroke="#0F172A" stroke-width="1.2"/>
+  <rect x="14" y="40" width="144" height="20" rx="6" fill="#0F172A"/>
+  <rect x="14" y="52" width="144" height="8" fill="#0F172A"/>
+  <text x="22" y="53.5" class="title" style="fill:#FFFFFF; font-size:10px;">login</text>
+  <text x="150" y="53.5" text-anchor="end" class="sub" style="fill:#94A3B8;">10.8.1.219</text>
+  <text x="22" y="73" class="sub">SSH entry · sbatch/srun</text>
+  <!-- OCF Live pill -->
+  <rect x="20" y="81" width="132" height="17" rx="3" fill="#FEF3C7" stroke="#F59E0B" stroke-width="0.9"/>
+  <text x="86" y="92.5" text-anchor="middle" class="pill-txt" fill="#92400E">LIVE: OCF load-test</text>
+  <text x="22" y="113" class="sub" style="fill:#0D9488;">Jobs 26–27 cancelled</text>
+
+  <!-- ===== WLM NODE ===== -->
+  <rect x="196" y="40" width="146" height="82" rx="6" fill="#FFFFFF" stroke="#0F172A" stroke-width="1.2"/>
+  <rect x="196" y="40" width="146" height="20" rx="6" fill="#0F172A"/>
+  <rect x="196" y="52" width="146" height="8" fill="#0F172A"/>
+  <text x="204" y="53.5" class="title" style="fill:#FFFFFF; font-size:10px;">wlm (Slurm Ctrl)</text>
+  <text x="334" y="53.5" text-anchor="end" class="sub" style="fill:#94A3B8;">.1.169</text>
+  <text x="204" y="73" class="sub">slurmctld · munged</text>
+  <!-- #11 pill -->
+  <rect x="202" y="81" width="134" height="17" rx="3" fill="#FEE2E2" stroke="#EF4444" stroke-width="0.9"/>
+  <text x="269" y="92.5" text-anchor="middle" class="pill-txt" fill="#991B1B">#11 Munge key 0400</text>
+  <text x="204" y="113" class="sub" style="fill:#0D9488;">dispatches Jobs 33–34</text>
+
+  <!-- ===== COMPUTE01 & COMPUTE02 ===== -->
+  <rect x="14" y="138" width="328" height="76" rx="6" fill="#FFFFFF" stroke="#0F172A" stroke-width="1.2"/>
+  <rect x="14" y="138" width="328" height="20" rx="6" fill="#0F172A"/>
+  <rect x="14" y="150" width="328" height="8" fill="#0F172A"/>
+  <text x="22" y="151.5" class="title" style="fill:#FFFFFF; font-size:10px;">compute01 &amp; compute02 (slurmd)</text>
+  <text x="334" y="151.5" text-anchor="end" class="sub" style="fill:#94A3B8;">10.8.1.211 / .58</text>
+  <!-- #2 pill -->
+  <rect x="22" y="166" width="176" height="18" rx="3" fill="#FEE2E2" stroke="#EF4444" stroke-width="0.9"/>
+  <text x="110" y="178" text-anchor="middle" class="pill-txt" fill="#991B1B">#2 Hostnames + preserve_hostname</text>
+  <!-- Jobs OK pill -->
+  <rect x="206" y="166" width="128" height="18" rx="3" fill="#DCFCE7" stroke="#22C55E" stroke-width="0.9"/>
+  <text x="270" y="178" text-anchor="middle" class="pill-txt" fill="#166534">E2E Jobs 33–34 OK</text>
+  <text x="22" y="203" class="sub">Slurm output → /home/shared (NFSv4 rw) · both nodes idle</text>
+
+  <!-- ===== MANAGEMENT NODE (Central Hub) ===== -->
+  <rect x="374" y="40" width="276" height="174" rx="6" fill="#FFFFFF" stroke="#0D9488" stroke-width="1.5"/>
+  <rect x="374" y="40" width="276" height="20" rx="6" fill="#0D9488"/>
+  <rect x="374" y="52" width="276" height="8" fill="#0D9488"/>
+  <text x="382" y="53.5" class="title" style="fill:#FFFFFF; font-size:10px;">management (Monitoring · NFS · Admin)</text>
+  <text x="642" y="53.5" text-anchor="end" class="sub" style="fill:#CCFBF1;">10.8.1.166</text>
+
+  <!-- Sub-label: Monitoring & Logging -->
+  <text x="382" y="72" class="edge-lbl" style="fill:#0369A1;">MONITORING &amp; LOGGING STACK</text>
+  <rect x="382" y="76" width="126" height="16" rx="3" fill="#E0F2FE" stroke="#38BDF8" stroke-width="0.8"/>
+  <text x="445" y="87" text-anchor="middle" class="pill-txt" fill="#075985">#1 Alertmgr (1h)</text>
+  <rect x="514" y="76" width="128" height="16" rx="3" fill="#E0F2FE" stroke="#38BDF8" stroke-width="0.8"/>
+  <text x="578" y="87" text-anchor="middle" class="pill-txt" fill="#075985">#12 Loki (5m)</text>
+  <rect x="382" y="96" width="126" height="16" rx="3" fill="#E0F2FE" stroke="#38BDF8" stroke-width="0.8"/>
+  <text x="445" y="107" text-anchor="middle" class="pill-txt" fill="#075985">#14 Prom (15s)</text>
+  <rect x="514" y="96" width="128" height="16" rx="3" fill="#E0F2FE" stroke="#38BDF8" stroke-width="0.8"/>
+  <text x="578" y="107" text-anchor="middle" class="pill-txt" fill="#075985">#13 Auth ACL→Loki</text>
+  <rect x="382" y="116" width="260" height="16" rx="3" fill="#DCFCE7" stroke="#4ADE80" stroke-width="0.8"/>
+  <text x="512" y="127" text-anchor="middle" class="pill-txt" fill="#166534">#16 Alertmanager SELinux pre-relabeled (0 restarts)</text>
+
+  <!-- Sub-label: Storage, DNS, Tooling & CIS -->
+  <text x="382" y="146" class="edge-lbl" style="fill:#0F172A;">STORAGE · DNS · TOOLING · COMPLIANCE</text>
+  <rect x="382" y="150" width="126" height="16" rx="3" fill="#FEE2E2" stroke="#F87171" stroke-width="0.8"/>
+  <text x="445" y="161" text-anchor="middle" class="pill-txt" fill="#991B1B">#3 NFS export rw</text>
+  <rect x="514" y="150" width="128" height="16" rx="3" fill="#F0FDFA" stroke="#14B8A6" stroke-width="0.8"/>
+  <text x="578" y="161" text-anchor="middle" class="pill-txt" fill="#0F766E">#4/#5/#10 DNS+Note</text>
+  <rect x="382" y="170" width="126" height="16" rx="3" fill="#F1F5F9" stroke="#94A3B8" stroke-width="0.8"/>
+  <text x="445" y="181" text-anchor="middle" class="pill-txt" fill="#334155">#7 Ansible dnf</text>
+  <rect x="514" y="170" width="128" height="16" rx="3" fill="#F1F5F9" stroke="#94A3B8" stroke-width="0.8"/>
+  <text x="578" y="181" text-anchor="middle" class="pill-txt" fill="#334155">#9 Chrony NTP</text>
+  <rect x="382" y="190" width="260" height="17" rx="3" fill="#0F172A"/>
+  <text x="512" y="201.5" text-anchor="middle" class="pill-txt" fill="#5EEAD4">#8 CIS Level 1: 101 → 5 fails (98.0%, /tmp noexec)</text>
+
+  <!-- ===== HELPDESK NODE (Outside Cluster) ===== -->
+  <rect x="676" y="40" width="140" height="174" rx="6" fill="#FFFFFF" stroke="#64748B" stroke-width="1.2"/>
+  <rect x="676" y="40" width="140" height="20" rx="6" fill="#475569"/>
+  <rect x="676" y="52" width="140" height="8" fill="#475569"/>
+  <text x="684" y="53.5" class="title" style="fill:#FFFFFF; font-size:10px;">helpdesk</text>
+  <text x="808" y="53.5" text-anchor="end" class="sub" style="fill:#CBD5E1;">FreeScout</text>
+  <text x="684" y="74" class="sub">Ticket portal (Docker)</text>
+  <text x="684" y="86" class="sub">SSH tunnel :8080</text>
+  <!-- #6 pill -->
+  <rect x="683" y="98" width="126" height="28" rx="3" fill="#F1F5F9" stroke="#64748B" stroke-width="0.9"/>
+  <text x="746" y="110" text-anchor="middle" class="pill-txt" fill="#0F172A">#6 All 6 Passwords</text>
+  <text x="746" y="121" text-anchor="middle" class="sub" style="fill:#0D9488;">default rejected</text>
+  <!-- Board status -->
+  <rect x="683" y="136" width="126" height="32" rx="3" fill="#DCFCE7" stroke="#22C55E" stroke-width="0.9"/>
+  <text x="746" y="149" text-anchor="middle" class="pill-txt" fill="#166534">16 / 16 CLOSED</text>
+  <text x="746" y="161" text-anchor="middle" class="sub" style="fill:#166534">Internal Note on #4</text>
+  <!-- Permissive note -->
+  <text x="746" y="188" text-anchor="middle" class="sub">SELinux: Permissive</text>
+  <text x="746" y="200" text-anchor="middle" class="sub">(intentional, Docker)</text>
+
+  <!-- ===== ARROWS ===== -->
+  <!-- login -> wlm -->
+  <line x1="158" y1="78" x2="194" y2="78" stroke="#0D9488" stroke-width="1.5" marker-end="url(#arr-teal)"/>
+  <text x="176" y="73" text-anchor="middle" class="edge-lbl">sbatch</text>
+  <!-- wlm -> compute -->
+  <line x1="269" y1="122" x2="269" y2="136" stroke="#0D9488" stroke-width="1.5" marker-end="url(#arr-teal)"/>
+  <text x="294" y="132" text-anchor="middle" class="edge-lbl">dispatch</text>
+  <!-- management -> compute (NFS + scrapes) -->
+  <line x1="374" y1="176" x2="344" y2="176" stroke="#0D9488" stroke-width="1.5" marker-end="url(#arr-teal)" marker-start="url(#arr-teal)"/>
+  <text x="359" y="169" text-anchor="middle" class="edge-lbl">NFS</text>
+  <!-- management -> wlm (Prom scrapes) -->
+  <line x1="374" y1="78" x2="344" y2="78" stroke="#64748B" stroke-width="1.2" stroke-dasharray="3 2" marker-end="url(#arr-slate)"/>
+  <text x="359" y="72" text-anchor="middle" class="edge-lbl">Prom</text>
+  <!-- management <-> helpdesk -->
+  <line x1="650" y1="124" x2="674" y2="124" stroke="#64748B" stroke-width="1.2" stroke-dasharray="3 2"/>
+</svg>
