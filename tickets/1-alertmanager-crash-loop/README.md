@@ -1,4 +1,4 @@
-# Alertmanager crash loop on the management node
+# Ticket #1 — Alertmanager crash loop on the management node
 
 On 4 December 2026, `alertmanager.service` on the management node exited every five seconds. The systemd journal recorded 496 automatic restarts. Each startup failed while Alertmanager was loading `/opt/alertmanager/alertmanager.yml`, with the error `not a valid duration string: "1"`.
 
@@ -14,7 +14,7 @@ At 10:23:40 UTC on 4 December 2026, the following checks ran on the management n
 | `systemctl show alertmanager -p ActiveState -p SubState -p NRestarts -p UnitFileState -p ActiveEnterTimestamp` | Active and running since 10:21:23 UTC, zero automatic restarts, enabled at boot. |
 | `curl -fsS http://127.0.0.1:9093/-/ready` | Returned `OK`. |
 
-These checks verified recovery from the crash loop. The FreeScout ticket number is still to be added; the team plan records the ticket as closed by Student 3.
+These checks verified recovery from the crash loop. The team plan records ticket #1 as closed by Student 3.
 
 ## Reboot status
 

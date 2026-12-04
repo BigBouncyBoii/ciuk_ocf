@@ -2,7 +2,7 @@
 
 The reporter saw a Loki crash loop on management and missing logs in Grafana. Loki could not parse `chunk_idle_period: not-a-duration` in `/opt/loki/loki-local-config.yml`. The team replaced the invalid value with `5m`, validated the configuration and restarted Loki.
 
-Alertmanager had a similar crash loop on management. Both services rejected an invalid duration during startup, and systemd kept restarting them. Each needed a separate configuration fix. Loki's `chunk_idle_period` contained placeholder text, while Alertmanager's `repeat_interval` was `1` without a time unit and was corrected to `1h`. See the [Alertmanager ticket report](../alertmanager-crash-loop/README.md).
+Alertmanager had a similar crash loop on management. Both services rejected an invalid duration during startup, and systemd kept restarting them. Each needed a separate configuration fix. Loki's `chunk_idle_period` contained placeholder text, while Alertmanager's `repeat_interval` was `1` without a time unit and was corrected to `1h`. See the [Alertmanager ticket report](../1-alertmanager-crash-loop/README.md).
 
 After the 10:46 UTC cluster reboot on 4 December 2026, Loki passed its readiness check. A read-only check at 11:08 UTC confirmed recovery.
 

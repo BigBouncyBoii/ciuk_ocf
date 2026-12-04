@@ -25,8 +25,16 @@ Reboot test is scheduled for the team's 12:15 reboot of all nodes (see PLAN.md).
 
 Scope notes for follow-up, not part of this ticket:
 - Promtail on login, wlm, compute01 and compute02 pushes to `http://localhost:3100`, where nothing listens (Loki runs only on management). Those configs date from the cluster build (3 Dec), and those nodes' `/var/log/secure` (0660 root:root) is unreadable by `loki` too, so no node except management sends logs to Loki. The ticket reports only `/var/log/secure` missing, which matches management.
-- On management, Promtail also cannot read `/var/log/sudo.log` (0600 root:root, created by the CIS `Defaults logfile` setting). sudo events still reach Loki through `/var/log/secure`.
+- On management, the coordinator also observed a denial on the separate `/var/log/sudo.log` created by the CIS `Defaults logfile` setting. See the follow-up below.
 
-Verification used the running services. A reboot and an actual log rotation were untested. FreeScout closure is pending confirmation.
+Verification used the running services. A reboot and an actual log rotation were untested. The team plan records ticket #13 as closed by Student 3.
+
+## Follow-up on the separate sudo command log
+
+At 12:31 UTC on 4 December, the management journal confirmed Promtail's `/var/log/*.log` scrape failed on `/var/log/sudo.log`. Ticket #8 enabled this dedicated sudo log. Its root-only permissions prevented the Promtail service account from reading it.
+
+Applied `sudo setfacl -m u:loki:r-- /var/log/sudo.log`. Tests as `loki` confirmed read access and denied write access. The owning group and other users retained zero permissions. A harmless `sudo /usr/bin/true "$marker"` generated a unique command record. At 12:31:43 UTC, a Loki query filtered to `{filename="/var/log/sudo.log"}` returned that command and marker.
+
+The ACL applies to the existing file. This follow-up was verified live. Reboot and file recreation were untested.
 
 AI assistance was used for diagnosis, repair, verification and documentation.

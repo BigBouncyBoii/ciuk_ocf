@@ -14,7 +14,7 @@ Sweep at 10:24 UTC, read-only. Raw output in `sweeps/`.
 | 6 | c01/c02 | `slurmd` "Unable to determine this slurmd's NodeName" until 10:22 | hostname was the EC2 default `ip-10-8-1-*` | fixed at ~10:23 (`ucluster-too-compute0N`, `preserve_hostname: true`) | fixed, survived 10:29 reboot |
 | 7 | login, mgmt | hostname is still `ip-10-8-1-*` | probably cosmetic; Slurm only needs compute names to match | leave unless a ticket asks | note |
 
-| 8 | mgmt | `alertmanager` crash-loop | `repeat_interval: 1` (no unit) | `1h` | fixed, see tickets/alertmanager-crash-loop |
+| 8 | mgmt | `alertmanager` crash-loop | `repeat_interval: 1` (no unit) | `1h` | fixed, see tickets/1-alertmanager-crash-loop |
 | 9 | mgmt | names don't resolve (#4, #5) | static `/etc/resolv.conf` pointing at 8.8.8.8 | symlink to systemd-resolved; `/etc/hosts` block added too | fixed, resolves after reboot |
 | 10 | mgmt | CIS L1 | baseline 101 failures | `~/cis-hardening/harden.sh` | 6 failures after reboot (10:30 scan) |
 
