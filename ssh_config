@@ -1,0 +1,23 @@
+# Team ucluster-too. Used as: ssh -F ssh_config <alias>
+# Key ~/.ssh/ciuk2026 is served by the Windows ssh-agent service.
+Host *
+  User ec2-user
+  IdentityFile ~/.ssh/ciuk2026
+  IdentitiesOnly yes
+  BatchMode yes
+  ConnectTimeout 15
+  StrictHostKeyChecking accept-new
+  ServerAliveInterval 30
+
+Host login
+  HostName 13.40.187.44
+Host mgmt
+  HostName 13.40.220.4
+Host wlm
+  HostName 16.61.147.84
+Host c01
+  HostName 3.8.206.190
+Host c02
+  HostName 18.175.201.198
+Host helpdesk
+  HostName 3.9.23.108

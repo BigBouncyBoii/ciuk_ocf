@@ -1,0 +1,62 @@
+hostfile_replace_entries: rename "C:\\Users\\erich/.ssh/known_hosts.2p8pjcclFDS" to "C:\\Users\\erich/.ssh/known_hosts": Permission denied
+update_known_hosts: hostfile_replace_entries failed for C:\\Users\\erich/.ssh/known_hosts: Permission denied
+===== ucluster-too-wlm / hostnamectl: ucluster-too-wlm / up up 49 minutes
+--- /etc/hostname: ucluster-too-wlm
+--- failed units
+--- key services
+  slurmctld       active     enabled
+  munge           active     enabled
+  nfs-server      inactive   disabled
+  rpcbind         inactive   disabled
+  node_exporter   active     enabled
+  chronyd         active     enabled
+  sshd            active     enabled
+--- custom units in /etc/systemd/system
+/etc/systemd/system/dbus-org.freedesktop.home1.service
+/etc/systemd/system/dbus-org.freedesktop.network1.service
+/etc/systemd/system/dbus-org.freedesktop.resolve1.service
+/etc/systemd/system/dbus.service
+/etc/systemd/system/node_exporter.service
+/etc/systemd/system/promtail.service
+/etc/systemd/system/slurmctld.service
+--- mounts (nfs/home)
+UUID=d0f5611f-8a08-40a9-a360-07179d1735a6     /           xfs    defaults,noatime  1   1
+UUID=BD31-0416        /boot/efi       vfat    defaults,noatime,uid=0,gid=0,umask=0077,shortname=winnt,x-systemd.automount 0 2
+--- exports
+--- disk
+Filesystem        Size  Used Avail Use% Mounted on
+efivarfs          128K  2.7K  121K   3% /sys/firmware/efi/efivars
+/dev/nvme0n1p1    8.0G  2.1G  5.9G  27% /
+/dev/nvme0n1p128   10M  1.3M  8.7M  13% /boot/efi
+--- /etc/hosts
+127.0.0.1   localhost localhost.localdomain localhost4 localhost4.localdomain4
+::1         localhost6 localhost6.localdomain6
+10.8.1.166 ucluster-too-management
+10.8.1.219 ucluster-too-login
+10.8.1.169 ucluster-too-wlm
+10.8.1.178 ucluster-too-helpdesk
+10.8.1.58 ucluster-too-compute02
+10.8.1.211 ucluster-too-compute01
+--- time
+                Time zone: n/a (UTC, +0000)
+System clock synchronized: yes
+--- slurm
+Fri Dec 04 10:23:40 2026
+NODELIST                NODES PARTITION       STATE CPUS    S:C:T MEMORY TMP_DISK WEIGHT AVAIL_FE REASON              
+ucluster-too-compute01      1    debug*        idle 2       1:1:2      1        0      1   (null) none                
+ucluster-too-compute02      1    debug*        idle 2       1:1:2      1        0      1   (null) none                
+ClusterName             = ciuk26
+SlurmctldHost[0]        = ucluster-too-wlm
+SlurmdSpoolDir          = /var/spool/slurmd
+StateSaveLocation       = /var/spool/slurmctld
+--- slurm.conf location
+/opt/slurm/etc:
+total 8
+drwxr-xr-x. 2 root root  43 Dec  3 12:15 .
+drwxr-xr-x. 8 root root  79 Nov 24 09:42 ..
+-rw-r--r--. 1 root root 567 Dec  3 12:15 cgroup.conf
+-rw-r--r--. 1 root root 834 Dec  3 12:15 slurm.conf
+--- recent errors
+Dec 04 09:34:08 localhost kernel: RETBleed: WARNING: Spectre v2 mitigation leaves CPU vulnerable to RETBleed attacks, data leaks possible!
+Dec 04 09:34:12 ucluster-too-wlm systemd[1]: Failed to start munge.service - MUNGE authentication service.
+Dec 04 10:08:16 ucluster-too-wlm sshd[4133]: error: kex_exchange_identification: Connection closed by remote host

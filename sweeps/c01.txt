@@ -1,0 +1,87 @@
+hostfile_replace_entries: link C:\\Users\\erich/.ssh/known_hosts to C:\\Users\\erich/.ssh/known_hosts.old: Unknown error
+update_known_hosts: hostfile_replace_entries failed for C:\\Users\\erich/.ssh/known_hosts: Unknown error
+===== ucluster-too-compute01 / hostnamectl: ucluster-too-compute01 / up up 49 minutes
+--- /etc/hostname: ucluster-too-compute01
+--- failed units
+--- key services
+  slurmd          active     enabled
+  munge           active     enabled
+  nfs-server      inactive   disabled
+  rpcbind         inactive   disabled
+  node_exporter   active     enabled
+  chronyd         active     enabled
+  sshd            active     enabled
+--- custom units in /etc/systemd/system
+/etc/systemd/system/dbus-org.freedesktop.home1.service
+/etc/systemd/system/dbus-org.freedesktop.network1.service
+/etc/systemd/system/dbus-org.freedesktop.resolve1.service
+/etc/systemd/system/dbus.service
+/etc/systemd/system/node_exporter.service
+/etc/systemd/system/promtail.service
+/etc/systemd/system/slurmd.service
+--- mounts (nfs/home)
+/home/shared 10.8.1.166:/export/home_shared nfs4   rw,relatime,vers=4.2,rsize=1048576,wsize=1048576,namlen=255,hard,proto=tcp,timeo=600,retrans=2,sec=sys,clientaddr=10.8.1.211,local_lock=none,addr=10.8.1.166
+UUID=d0f5611f-8a08-40a9-a360-07179d1735a6     /           xfs    defaults,noatime  1   1
+UUID=BD31-0416        /boot/efi       vfat    defaults,noatime,uid=0,gid=0,umask=0077,shortname=winnt,x-systemd.automount 0 2
+10.8.1.166:/export/home_shared /home/shared nfs4 defaults 0 0
+--- exports
+--- disk
+Filesystem                      Size  Used Avail Use% Mounted on
+efivarfs                        128K  2.7K  121K   3% /sys/firmware/efi/efivars
+/dev/nvme0n1p1                  8.0G  2.2G  5.9G  27% /
+/dev/nvme0n1p128                 10M  1.3M  8.7M  13% /boot/efi
+10.8.1.166:/export/home_shared  8.0G  4.0G  4.0G  50% /home/shared
+--- /etc/hosts
+127.0.0.1   localhost localhost.localdomain localhost4 localhost4.localdomain4
+::1         localhost6 localhost6.localdomain6
+10.8.1.166 ucluster-too-management
+10.8.1.219 ucluster-too-login
+10.8.1.169 ucluster-too-wlm
+10.8.1.178 ucluster-too-helpdesk
+10.8.1.58 ucluster-too-compute02
+10.8.1.211 ucluster-too-compute01
+--- time
+                Time zone: n/a (UTC, +0000)
+System clock synchronized: yes
+--- slurm
+Fri Dec 04 10:23:40 2026
+NODELIST                NODES PARTITION       STATE CPUS    S:C:T MEMORY TMP_DISK WEIGHT AVAIL_FE REASON              
+ucluster-too-compute01      1    debug*        idle 2       1:1:2      1        0      1   (null) none                
+ucluster-too-compute02      1    debug*        idle 2       1:1:2      1        0      1   (null) none                
+ClusterName             = ciuk26
+SlurmctldHost[0]        = ucluster-too-wlm
+SlurmdSpoolDir          = /var/spool/slurmd
+StateSaveLocation       = /var/spool/slurmctld
+--- slurm.conf location
+/opt/slurm/etc:
+total 8
+drwxr-xr-x. 2 root root  43 Dec  3 12:17 .
+drwxr-xr-x. 8 root root  79 Nov 24 09:42 ..
+-rw-r--r--. 1 root root 567 Dec  3 12:17 cgroup.conf
+-rw-r--r--. 1 root root 834 Dec  3 12:17 slurm.conf
+--- recent errors
+Dec 04 10:20:43 ip-10-8-1-211.ucluster-too.ciuk26.ocf slurmd[5842]: fatal: Unable to determine this slurmd's NodeName
+Dec 04 10:20:48 ip-10-8-1-211.ucluster-too.ciuk26.ocf slurmd[5843]: fatal: Unable to determine this slurmd's NodeName
+Dec 04 10:20:53 ip-10-8-1-211.ucluster-too.ciuk26.ocf slurmd[5844]: fatal: Unable to determine this slurmd's NodeName
+Dec 04 10:20:59 ip-10-8-1-211.ucluster-too.ciuk26.ocf slurmd[5845]: fatal: Unable to determine this slurmd's NodeName
+Dec 04 10:21:04 ip-10-8-1-211.ucluster-too.ciuk26.ocf slurmd[5846]: fatal: Unable to determine this slurmd's NodeName
+Dec 04 10:21:09 ip-10-8-1-211.ucluster-too.ciuk26.ocf slurmd[5847]: fatal: Unable to determine this slurmd's NodeName
+Dec 04 10:21:14 ip-10-8-1-211.ucluster-too.ciuk26.ocf slurmd[5849]: fatal: Unable to determine this slurmd's NodeName
+Dec 04 10:21:20 ip-10-8-1-211.ucluster-too.ciuk26.ocf slurmd[5897]: fatal: Unable to determine this slurmd's NodeName
+Dec 04 10:21:25 ip-10-8-1-211.ucluster-too.ciuk26.ocf slurmd[5929]: fatal: Unable to determine this slurmd's NodeName
+Dec 04 10:21:30 ip-10-8-1-211.ucluster-too.ciuk26.ocf slurmd[5930]: fatal: Unable to determine this slurmd's NodeName
+Dec 04 10:21:35 ip-10-8-1-211.ucluster-too.ciuk26.ocf slurmd[5931]: fatal: Unable to determine this slurmd's NodeName
+Dec 04 10:21:41 ip-10-8-1-211.ucluster-too.ciuk26.ocf slurmd[5962]: fatal: Unable to determine this slurmd's NodeName
+Dec 04 10:21:46 ip-10-8-1-211.ucluster-too.ciuk26.ocf slurmd[5963]: fatal: Unable to determine this slurmd's NodeName
+Dec 04 10:21:51 ip-10-8-1-211.ucluster-too.ciuk26.ocf slurmd[5997]: fatal: Unable to determine this slurmd's NodeName
+Dec 04 10:21:56 ip-10-8-1-211.ucluster-too.ciuk26.ocf slurmd[6002]: fatal: Unable to determine this slurmd's NodeName
+Dec 04 10:22:02 ip-10-8-1-211.ucluster-too.ciuk26.ocf slurmd[6003]: fatal: Unable to determine this slurmd's NodeName
+Dec 04 10:22:07 ip-10-8-1-211.ucluster-too.ciuk26.ocf slurmd[6004]: fatal: Unable to determine this slurmd's NodeName
+Dec 04 10:22:12 ip-10-8-1-211.ucluster-too.ciuk26.ocf slurmd[6005]: fatal: Unable to determine this slurmd's NodeName
+Dec 04 10:22:17 ip-10-8-1-211.ucluster-too.ciuk26.ocf slurmd[6007]: fatal: Unable to determine this slurmd's NodeName
+Dec 04 10:22:23 ip-10-8-1-211.ucluster-too.ciuk26.ocf slurmd[6056]: fatal: Unable to determine this slurmd's NodeName
+Dec 04 10:22:28 ip-10-8-1-211.ucluster-too.ciuk26.ocf slurmd[6057]: fatal: Unable to determine this slurmd's NodeName
+Dec 04 10:22:33 ip-10-8-1-211.ucluster-too.ciuk26.ocf slurmd[6058]: fatal: Unable to determine this slurmd's NodeName
+Dec 04 10:22:38 ip-10-8-1-211.ucluster-too.ciuk26.ocf slurmd[6061]: fatal: Unable to determine this slurmd's NodeName
+Dec 04 10:22:44 ip-10-8-1-211.ucluster-too.ciuk26.ocf slurmd[6062]: fatal: Unable to determine this slurmd's NodeName
+Dec 04 10:22:49 ip-10-8-1-211.ucluster-too.ciuk26.ocf slurmd[6064]: fatal: Unable to determine this slurmd's NodeName
