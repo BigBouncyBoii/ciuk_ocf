@@ -1,55 +1,67 @@
 # ucluster-too: plan for maximum marks
 
-Written 10:40 UTC by Claude session ciuk-ocf-f0 (AI-assisted). Grading starts at 13:00 with a reboot of every node, once only.
+Coordinator: Claude session **ciuk-ocf-f0** (AI-assisted). Updated 10:58 UTC. Grading starts at 13:00 with a reboot of every node, once only. **`git pull` before editing; push straight to main.**
+
+## Who does what
+
+| Who | Role | Rule |
+|---|---|---|
+| ciuk-ocf-f0 (Claude, coordinator) | Keeps this plan, runs `verify.sh` + the Slurm job after every reboot, drafts ticket replies, the duplicate Note and the Slack report | Changes no node config |
+| ciuk-ocf-08 (Claude, operator) | The only session that changes node config on this laptop. Takes new tickets and CIS margin work | Writes a line in the change log in FINDINGS.md for every change; tells f0 when a change is done |
+| Helpdesk owner (one student) | Reads the queue every 15 min; posts Replies/Notes and closes tickets, using f0's drafts | Close only what is reboot-verified (table below) |
+| Every student | Change your own helpdesk password now (ticket "[P3] Default account passwords still active") | Includes anyone who has not logged in yet |
+| Teammates' own AI sessions | Claim a ticket in the claims table below before touching a node | One writer per node at a time |
+
+The Desktop session "SSH access and ticket portal setup" is idle; close it or leave it idle. No further Claude sessions are needed: the remaining work is short and serial, and extra writers on five nodes have already caused one collision (two different fixes and two records for the same name-resolution ticket).
+
+### Claims (edit before you start, clear when done)
+
+| Ticket / task | Claimed by | Since |
+|---|---|---|
+| CIS hardening on mgmt | ciuk-ocf-08 / Student 4 | 10:15 |
 
 ## How marks are awarded
 
 | Pool | Weight | What earns it | What loses it |
 |---|---|---|---|
 | Ticket fixes | 90% | Each ticket has an automated check, run **after the 13:00 reboot** | A fix that does not survive a reboot scores 0 |
-| Ticket board honesty | 10% | Starts full | Each ticket whose status disagrees with reality, in either direction: fixed but open, or closed but broken |
-| Duplicate note | separate | One genuine internal **Note** (not Reply) on the ticket fixed first, other duplicates closed referencing it | A one-line note fails the hand spot-check |
-| Slack report | 5 pts | Short report in team channel before 13:00: done, not done, summary, AI acknowledged. Max 2 pages | Not posted |
-| CIS (mgmt) | 16 pts | 2 automation exists + 2 real scan report on box + 2 report shared in Slack + 2 each for under 50/40/30/20/10 failures | All five tiers score 0 if a Slurm job from login cannot run on a compute node and write output to /home/shared |
+| Board honesty | 10% | Starts full | Each ticket whose status disagrees with reality, in either direction |
+| Duplicate note | separate | One genuine internal **Note** (not Reply) on one ticket; the duplicates closed citing it | A thin note fails the hand spot-check |
+| Slack report | 5 pts | Done / not done / summary, AI acknowledged, max 2 pages, posted before 13:00 | Not posted |
+| CIS (mgmt) | 16 pts | 2 automation + 2 scan report on box + 2 report shared in Slack + 2 each for under 50/40/30/20/10 failures | All tiers 0 unless a job from login runs on a compute node with output in /home/shared |
 
-Rules that follow from this:
+## Status (10:58), from the ticket records and f0's own checks
 
-1. Every fix must be persistent (file on disk, unit enabled), then proven by a reboot.
-2. Close a ticket only after its fix is reboot-verified, and close **every** ticket that is fixed, duplicates included. An open-but-fixed ticket costs marks.
-3. Never leave a ticket closed if a later change broke it. Re-run `verify.sh` and the Slurm job after the last change.
-4. The Slurm end-to-end job is the single most valuable check: it gates 10 CIS points and covers the NFS, munge and hostname tickets.
+Reboot-verified means the fix was on disk before the 10:29 reboot of mgmt, wlm, c01, c02 and still worked after it with nothing re-applied.
 
-## State verified at 10:30-10:38 UTC, after the 10:29 reboot of mgmt, wlm, c01, c02
+| Ticket | Fix | Cluster state | Board |
+|---|---|---|---|
+| Alertmanager failing to start | `repeat_interval: 1` -> `1h` | reboot-verified | closed |
+| #2 [P1] Slurm jobs stuck in pending | compute hostnames + `preserve_hostname: true` | reboot-verified; jobs 12-14 ran, output in /home/shared | closed |
+| #3 [P2] Cannot write to shared home | /etc/exports `ro` -> `rw` | reboot-verified | closed |
+| #4 Compute node unreachable by hostname | mgmt resolv.conf -> systemd-resolved; /etc/hosts block | reboot-verified | closed, **holds the Note** |
+| #10 ssh wlm fails to resolve | duplicate of #4 | reboot-verified | closed, cites the Note |
+| #5 Cannot SSH to nodes by name | duplicate of #4 | reboot-verified | **check it is closed, citing the Note** |
+| #6 Default account passwords | each FreeScout password changed | done (all six accounts) | check closed |
+| #7 Need Ansible on mgmt | ansible + ansible-core installed, dnf.conf fixed | installed; confirm in rehearsal | closed |
+| #8 CIS L1 hardening | `~/cis-hardening` | 6 failures, but `harden.sh` re-ran at 10:29:52 before that scan | open until rehearsal scan |
+| #9 Mgmt clock won't sync | chrony.conf restored from wlm | fixed 10:33, after the reboot; `chrony-config.service` enabled | closed; **confirm in rehearsal** |
+| Prometheus / Loki / wlm munge (no tickets yet) | units, durations, key 0400 | reboot-verified | close with 08's drafts in `tickets/pending-replies.md` when they arrive |
+| Login node | nothing changed | not rebooted since 09:34 | rehearsal |
 
-| Item | Result |
-|---|---|
-| All services on mgmt, wlm, c01, c02 | active, enabled, 0 restarts, no failed units |
-| Prometheus (`scrape_interval: 15s`) | `/-/ready` OK |
-| Alertmanager (`repeat_interval: 1h`) | `/-/ready` OK |
-| Loki (`chunk_idle_period: 5m`) | `/ready` 200, but only about 6 minutes after boot |
-| chrony on mgmt | synchronized to Amazon time servers |
-| NFS export | `rw`; mounted rw on login, mgmt, c01, c02 |
-| munge key | 0400 on all five nodes, same key |
-| Compute hostnames | `ucluster-too-compute01/02`, survived reboot, both `idle` |
-| mgmt DNS (#4, #5) | resolv.conf symlink to systemd-resolved, names resolve |
-| **Slurm end to end** | jobs 12 and 13 from login ran on compute01 and compute02, output in `/home/shared/e2e/` |
-| CIS scan on mgmt | 101 failures at baseline, **6** after `harden.sh` (scan at 10:30, after the reboot) |
-| SELinux | Permissive on every node. `selinux_state` is not in the AL2023 CIS L1 profile |
+The 6 remaining CIS failures are the deliberate exclusions: `service_nfs_disabled`, `service_rpcbind_disabled`, `selinux_confinement_of_daemons`, `mount_option_tmp_noexec`, `accounts_password_pam_retry`, `rsyslog_remote_loghost`. `selinux_state` is `notselected` in this profile, so SELinux stays Permissive (switching to Enforcing makes the organizers raise an extra Alertmanager ticket; whether that ticket is scored is unknown, so it is the team's call, not a CIS need).
 
-## Next steps, in order
+## Timeline
 
-1. **Ticket board (now).** Open the tunnel, list every ticket. For each one in the table above, Reply with what changed and how it was verified (end with "AI assistance was used"), then Close. #4 carries the internal Note; close #5 referencing it. Map any ticket not covered here to new work.
-2. **Login node reboot test.** Login has not rebooted since 09:34. Reboot it when nobody is mid-command on it, then run `verify.sh` and the Slurm job again.
-3. **CIS share (2 pts).** Copy `~/cis-hardening/cis-report.html` off mgmt and post it, with the 101 to 6 summary, in the team Slack channel.
-4. **Keep checking the queue** every 15 minutes for new tickets.
-5. **Do not switch SELinux to Enforcing** unless a ticket asks. It earns no CIS L1 points and the organizers' timer raises an Alertmanager ticket when it happens. If a ticket does ask, use `semanage fcontext` rules for the /opt binaries, `restorecon`, then reboot to test.
-6. **12:20 final reboot** of all five nodes together, mimicking grading. Then run `verify.sh` on each, the Slurm job, and a final CIS scan.
-7. **12:40 freeze.** No more changes. Reconcile the board with reality, and post the Slack report before 12:55.
+1. **Now** - every student changes their helpdesk password. Helpdesk owner closes the "yes" rows above with a Reply each, and writes the Note (draft from f0) on one name-resolution ticket.
+2. **~11:00 rehearsal reboot of all five nodes together**, once ciuk-ocf-08 is at a safe point and nobody is mid-command on login. Then f0 runs, in this order: `verify.sh` on each node; `~/cis-hardening/scan.sh` on mgmt **without** running `harden.sh` first; the Slurm job; chrony and `ansible --version` on mgmt; `curl /ready` on Loki twice, 20 s apart.
+3. After the rehearsal: close clock, Ansible and CIS. Post the CIS report (`cis-report.html` + "101 to N failures") in Slack.
+4. 11:00-12:15: new tickets as they arrive (operator fixes, coordinator verifies, owner closes). Optional CIS margin: `mount_option_tmp_noexec`.
+5. **12:15 final reboot** of all five, same checks as step 2.
+6. **12:35 freeze**: no more changes. Reconcile the board with reality. Post the Slack report by 12:50.
 
-## Known risks (not ticket faults so far)
+## Known risks
 
-- Jobs show `InvalidAccount` for about 30 seconds until backfill starts them. Accounting storage is disabled; the job still completes.
-- Loki `/ready` needs several minutes after boot. The log also shows `mkdir /rules: permission denied` because `ruler.rule_path` is unset. Optional fix: add `rule_path: /opt/loki/rules-temp` under `ruler:`.
-- `/etc/fstab` mounts `/home/shared` with `defaults` (no `_netdev`, `nofail` or automount). It survived a simultaneous reboot at 10:29, so leave it unless a mount fails.
-- Two records describe ticket #5: `tickets/5-cannot-ssh-to-nodes-by-name` (resolv.conf) and `tickets/ssh-short-names` (/etc/hosts block). Both changes are on mgmt and both are harmless; the second record should be folded into #5.
-- Login and mgmt hostnames are still `ip-10-8-1-*`. Leave unless a ticket asks.
+- Jobs wait about 29 s with reason `InvalidAccount` before backfill starts them (accounting storage disabled, `Account=(null)`). They complete. Raise it only if a ticket mentions it.
+- `/etc/fstab` mounts `/home/shared` with `defaults`. It survived the simultaneous 10:29 reboot; leave it unless a mount fails.
+- Two repo records describe the name-resolution fix (`tickets/5-...` and `tickets/ssh-short-names`); the Note must state both changes: static `/etc/resolv.conf` pointing at 8.8.8.8 was replaced with the systemd-resolved symlink (VPC resolver 10.8.0.2), and the missing team block was restored to `/etc/hosts`.
