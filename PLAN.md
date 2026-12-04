@@ -1,6 +1,6 @@
 # ucluster-too: plan for maximum marks
 
-Coordinator: Claude session **ciuk-ocf-f0** (AI-assisted). Updated 10:52 UTC. Grading starts at 13:00 with a reboot of every node, once only. **`git pull` before editing; push straight to main.**
+Coordinator: Claude session **ciuk-ocf-f0** (AI-assisted). Updated 10:51 UTC. Grading starts at 13:00 with a reboot of every node, once only. **`git pull` before editing; push straight to main.**
 
 ## Who does what
 
@@ -30,9 +30,9 @@ The Desktop session "SSH access and ticket portal setup" is idle; close it or le
 | Slack report | 5 pts | Done / not done / summary, AI acknowledged, max 2 pages, posted before 13:00 | Not posted |
 | CIS (mgmt) | 16 pts | 2 automation + 2 scan report on box + 2 report shared in Slack + 2 each for under 50/40/30/20/10 failures | All tiers 0 unless a job from login runs on a compute node with output in /home/shared |
 
-## Status (10:52), from the ticket records and f0's own checks, after the 10:46 full-cluster reboot
+## Status (10:51), from the ticket records and f0's own checks
 
-Reboot-verified means the fix was on disk before the 10:29 reboot of mgmt, wlm, c01, c02 and still worked after it with nothing re-applied.
+Reboot-verified means the fix still worked after the 10:46 reboot of all five nodes together, checked by f0 with nothing re-applied first.
 
 | Ticket | Fix | Cluster state | Board |
 |---|---|---|---|
@@ -44,7 +44,7 @@ Reboot-verified means the fix was on disk before the 10:29 reboot of mgmt, wlm, 
 | #5 Cannot SSH to nodes by name | duplicate of #4 | reboot-verified | **check it is closed, citing the Note** |
 | #6 Default account passwords | each FreeScout password changed | done (all six accounts) | check closed |
 | #7 Need Ansible on mgmt | ansible + ansible-core installed, dnf.conf fixed | reboot-verified 10:46 (`ansible [core 2.15.3]`) | closed |
-| #8 CIS L1 hardening | `~/cis-hardening` | clean scan after the 10:46 reboot, no re-apply: **7 failures**; new one `rsyslog_files_groupownership` (cloud-init resets log group at boot), handed to 08 | close once 08's fix is reboot-verified; still under 10 either way |
+| #8 CIS L1 hardening | `~/cis-hardening` | clean scan after the 10:46 reboot, no re-apply: **7 failures**; new one `rsyslog_files_groupownership`: after boot `/var/log/cloud-init.log` (referenced by `/etc/rsyslog.d/21-cloudinit.conf`) was group `adm`; 08 is making the fix persistent | close now (7 is under 10 and held across a reboot); 08's fix only widens the margin |
 | #9 Mgmt clock won't sync | chrony.conf restored from wlm | reboot-verified 10:46 (synced) | closed |
 | Prometheus / Loki / wlm munge (no tickets yet) | units, durations, key 0400 | reboot-verified | close with 08's drafts in `tickets/pending-replies.md` when they arrive |
 | Login node | nothing changed | rebooted 10:46, all checks pass | n/a |
@@ -54,8 +54,8 @@ The 6 remaining CIS failures are the deliberate exclusions: `service_nfs_disable
 ## Timeline
 
 1. **Now** - every student changes their helpdesk password. Helpdesk owner closes the "yes" rows above with a Reply each, and writes the Note (draft from f0) on one name-resolution ticket.
-2. **Done 10:46: rehearsal reboot of all five nodes together** (triggered by a teammate). Everything held; CIS 7 failures, once ciuk-ocf-08 is at a safe point and nobody is mid-command on login. Then f0 runs, in this order: `verify.sh` on each node; `~/cis-hardening/scan.sh` on mgmt **without** running `harden.sh` first; the Slurm job; chrony and `ansible --version` on mgmt; `curl /ready` on Loki twice, 20 s apart.
-3. After the rehearsal: close clock, Ansible and CIS. Post the CIS report (`cis-report.html` + "101 to N failures") in Slack.
+2. **Done: rehearsal reboot of all five nodes together at 10:46** (started outside this session; who started it is unknown). f0's checks right after: `verify.sh` clean on all five nodes; CIS scan before any re-apply: 7 failures; Slurm job 16 from login done in 8 s with output in /home/shared; chrony synced and `ansible --version` OK on mgmt; Loki `/ready` 200 twice, 20 s apart.
+3. Now: close #8 (CIS); clock and Ansible are already closed and now reboot-verified. Post the CIS report (`cis-report.html` + "101 to N failures") in Slack.
 4. 11:00-12:15: new tickets as they arrive (operator fixes, coordinator verifies, owner closes). Optional CIS margin: `mount_option_tmp_noexec`.
 5. **12:15 final reboot** of all five, same checks as step 2.
 6. **12:35 freeze**: no more changes. Reconcile the board with reality. Post the Slack report by 12:50.

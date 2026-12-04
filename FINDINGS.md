@@ -7,7 +7,7 @@ Sweep at 10:24 UTC, read-only. Raw output in `sweeps/`.
 | # | Node | Symptom | Root cause | Proposed fix | Status |
 |---|------|---------|-----------|--------------|--------|
 | 1 | mgmt | `prometheus` crash-loops (restart counter 560+) | `/opt/prometheus/prometheus.yml` line 4: `scrape_interval: 15` has no unit | `15s`, check with `promtool check config` | fixed, reboot-verified 10:30 |
-| 2 | mgmt | `loki` crash-loops | `/opt/loki/loki-local-config.yml` line 13: `chunk_idle_period: not-a-duration` | a real duration (`5m`) | fixed, reboot-verified 10:37 (`/ready` takes ~6 min) |
+| 2 | mgmt | `loki` crash-loops | `/opt/loki/loki-local-config.yml` line 13: `chunk_idle_period: not-a-duration` | a real duration (`5m`) | fixed, reboot-verified 10:29 and 10:46 (`/ready` 200) |
 | 3 | mgmt | `System clock synchronized: no` | `/etc/chrony.conf` has `server 192.0.2.1 iburst` (TEST-NET, unreachable); other nodes sync to Amazon Time Sync | restore the AL2023 default chrony.conf (compare with wlm) | fixed (wlm's file), synced after reboot |
 | 4 | mgmt | job output can't be written to the shared home | `/etc/exports`: `/export/home_shared *(ro,...)` | `rw`, then `exportfs -ra` | fixed, rw on all clients after reboot; Slurm job output written |
 | 5 | wlm | `munge` failed at boot 09:34 (started by hand 09:38) | `/etc/munge/munge.key` is `0444`; munged refuses a group/world-readable key | `chmod 0400`; check the key's mode on every node | fixed, 0400 on all nodes after reboot |
