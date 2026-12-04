@@ -40,7 +40,7 @@ Reboot-verified means the fix still worked after the 10:46 reboot of all five no
 | #2 [P1] Slurm jobs stuck in pending | compute hostnames + `preserve_hostname: true` | reboot-verified; jobs 12-14 ran, output in /home/shared | closed |
 | #3 [P2] Cannot write to shared home | /etc/exports `ro` -> `rw` | reboot-verified | closed |
 | #4 Compute node unreachable by hostname | mgmt resolv.conf -> systemd-resolved; /etc/hosts block | reboot-verified | closed, **holds the Note** |
-| #10 ssh wlm fails to resolve | duplicate of #4 | reboot-verified | closed, cites the Note |
+| #10 ssh wlm fails to resolve | WLM-specific duplicate of #5 | reboot-verified | closed, cites the note on #4 |
 | #5 Cannot SSH to nodes by name | duplicate of #4 | reboot-verified | **check it is closed, citing the Note** |
 | #6 Default account passwords | each FreeScout password changed | done (all six accounts) | check closed |
 | #7 Need Ansible on mgmt | ansible + ansible-core installed, dnf.conf fixed | reboot-verified 10:46 (`ansible [core 2.15.3]`) | closed |
