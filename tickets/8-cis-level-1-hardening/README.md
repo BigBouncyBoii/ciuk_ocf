@@ -11,11 +11,11 @@ Implement CIS Level 1 Server hardening on the `management` VM using OpenSCAP con
 ## Implementation & Evidence
 
 - **Upstream SCAP Content**: Cloned and built latest official `ComplianceAsCode/content` release **`v0.1.83`** from source specifically for `al2023` (`./build_product al2023` → `ssg-al2023-ds.xml`).
-- **Reusable Automation** (stored under `/home/ec2-user/cis-hardening/` on `management`):
+- **Reusable Automation** (stored under `/home/ec2-user/cis-hardening/` on `management` and synced to this directory):
   - `build_scap_content.sh` — reproducible upstream `ComplianceAsCode/content` (`al2023`) builder.
-  - `harden.sh` — modular, idempotent, reboot-persistent hardening script covering 14 areas (unused kernel module blacklists in `/etc/modprobe.d/`, `/dev/shm` `nodev,nosuid,noexec`, package cleanup + `cronie`/`aide`, AIDE audit rules + cron + initialized DB, cron/at permissions, coredump restrictions, login banners, `chronyd -u chrony`, `journald`/`rsyslog` hardening preserving `loki` ACL, `sudoers` `use_pty`/`logfile`/`timestamp_timeout=5` preserving `ec2-user` NOPASSWD, account/umask/`TMOUT`/root password/`chage`/`sugroup`, PAM `pwquality`/`faillock`/`pwhistory`, SSH hardening drop-in `/etc/ssh/sshd_config.d/00-cis-hardening.conf` + host key perms, and 24 persistent `sysctl` settings).
+  - `harden.sh` — modular, idempotent, reboot-persistent hardening script covering 14 areas (unused kernel module blacklists in `/etc/modprobe.d/`, `/dev/shm` and `/tmp` `nodev,nosuid,noexec`, package cleanup + `cronie`/`aide`, AIDE audit rules + cron + initialized DB, cron/at permissions, coredump restrictions, login banners, `chronyd -u chrony`, `journald`/`rsyslog` hardening + `/etc/cloud/cloud.cfg.d/99_cis_logperms.cfg` preserving `loki` ACL, `sudoers` `use_pty`/`logfile`/`timestamp_timeout=5` preserving `ec2-user` NOPASSWD, account/umask/`TMOUT`/root password/`chage`/`sugroup`, PAM `pwquality`/`faillock`/`pwhistory`, SSH hardening drop-in `/etc/ssh/sshd_config.d/00-cis-hardening.conf` + host key perms, and 24 persistent `sysctl` settings).
   - `scan.sh` — reusable OpenSCAP scan runner & pass/fail summary script.
-  - `baseline-report.html`, `baseline-results.xml`, `cis-report.html`, `cis-results.xml`, `README.md`.
+  - Reports on `management`: `baseline-report.html`, `baseline-results.xml`, `cis-report.html`, `rehearsal-report.html`, `post-tmp-report.html`, `final-post-reboot-report.html`, `final-post-reboot-results.xml`.
 
 ## Scan Results (Post-Reboot)
 
@@ -23,27 +23,32 @@ Implement CIS Level 1 Server hardening on the `management` VM using OpenSCAP con
 | --- | ---: | ---: | ---: | ---: |
 | Baseline (`v0.1.83`) | 143 | **101** | 16 | 97 |
 | Post-hardening (`10:30:02 UTC`, after `10:29:39 UTC` reboot, **but `harden.sh` re-run at 10:29:52 first**) | 238 | 6 | 16 | 97 |
-| Rehearsal (`10:47:29 UTC`, after the `10:46:48 UTC` reboot, **no re-apply**; `rehearsal-results.xml`) | **237** | **7** | | |
+| Rehearsal (`10:47:29 UTC`, after `10:46:48 UTC` reboot, **no re-apply**; `rehearsal-results.xml`) | 237 | 7 | 16 | 97 |
+| Pre-reboot margin check (`12:09:59 UTC`, after persistent `/tmp` `noexec`; `post-tmp-results.xml`) | 239 | 5 | 16 | 97 |
+| **Post-reboot final (`12:14:29 UTC`, after `12:11:51 UTC` 5-node reboot, no re-apply, SELinux Enforcing; `final-post-reboot-results.xml`)** | **239** | **5** | **16** | **97** |
 
-The 10:30 scan does not prove persistence: `harden.sh` was replaced at 10:29:51 and re-run 13 s after boot, rewriting about 30 files in `/etc`. The 10:47 scan is the real persistence test. `sudo` logs show only `oscap` ran after that boot. It found the six exclusions below plus `rsyslog_files_groupownership`. Seven failures is still under the 10 tier. Cause of the seventh: cloud-init resets the group of its own log files at every boot. ciuk-ocf-08 added `/etc/cloud/cloud.cfg.d/99_cis_logperms.cfg` (`syslog_fix_perms: root:root`) and a matching step in `harden.sh` at 10:50 UTC. That change has not yet been through a reboot. The repo copy of `harden.sh` predates it, so copy the 10:50:52 version back from management.
+### Newly Solved & Reboot-Verified Follow-up Fixes
 
-### Intentional Exclusions (6 of the 7 failures after the 10:46 reboot)
+1. **`rsyslog_files_groupownership` (resolved `10:50 UTC`, reboot-verified `12:14:29 UTC`)**: The `10:47` clean-boot scan surfaced a 7th failure because `cloud-init` resets ownership of its own logs to `root:adm` at every boot. Added `/etc/cloud/cloud.cfg.d/99_cis_logperms.cfg` (`syslog_fix_perms: root:root`) and synced the step into `harden.sh`. Confirmed passing with zero re-apply after the `12:11:51 UTC` reboot.
+2. **`mount_option_tmp_noexec` (resolved `12:09 UTC`, reboot-verified `12:14:29 UTC`)**: Backed up `/etc/fstab` to `/root/ciuk-backup/fstab.pre-tmp-noexec`, added `tmpfs /tmp tmpfs defaults,nodev,nosuid,noexec 0 0` (`findmnt --verify` clean), remounted `/tmp` live, and synced the step into `harden.sh` (`bash -n` clean, not re-run). Confirmed persisting as `rw,nosuid,nodev,noexec,relatime,seclabel` and passing OpenSCAP after the `12:11:51 UTC` reboot, cutting failures from 6 to **5** (98.0% pass rate, 4-rule margin below `<10`).
 
-1. `service_nfs_disabled` — required so `management` exports `/export/home_shared` over NFS.
-2. `service_rpcbind_disabled` — required by the NFS server stack.
-3. `selinux_confinement_of_daemons` — custom monitoring/cluster/AWS daemons (`grafana`, `promtail`, `munged`, `amazon-ssm-agent`, `acpid`). (`selinux_state` is `notselected` in AL2023 CIS L1, so SELinux stayed `Permissive`.)
-4. `mount_option_tmp_noexec` — kept executable so temporary helper/build scripts do not break.
-5. `accounts_password_pam_retry` — `retry=3` is configured in `/etc/pam.d/system-auth` and `/etc/security/pwquality.conf`, while the upstream OVAL rule additionally expects `authselect` PAM symlinks not used by default on AL2023.
-6. `rsyslog_remote_loghost` — logs are shipped via Promtail → Loki rather than remote syslog.
+### Intentional Exclusions (Remaining 5 Failures — Verified at `12:14:29 UTC`)
 
-## Verification
+1. `service_nfs_disabled` — required so `management` exports `/export/home_shared` over NFS. Disabling it breaks shared storage, Ticket `#3`, and the mandatory Slurm E2E grading check (which zeroes out all CIS tier points).
+2. `service_rpcbind_disabled` — directly pulled in by `nfs-server.service` and `rpc-statd.service` via `rpcbind.socket`; disabling it risks breaking `/home/shared` on boot.
+3. `selinux_confinement_of_daemons` — 9 custom monitoring/cluster/AWS daemons (`grafana`, `promtail`, `loki`, `prometheus`, `alertmanager`, `munged`, `amazon-ssm-agent`, `acpid`, `systemd-inhibit`) run in `unconfined_service_t` without stock AL2023 confined policies. (SELinux itself is now `Enforcing` across all 5 nodes per Ticket `#15`, with 0 AVC denials; forcing custom confinement or relabeling `/opt` risks breaking Alertmanager/monitoring.)
+4. `accounts_password_pam_retry` — `retry=3` is active in `/etc/pam.d/system-auth`, `/etc/pam.d/password-auth`, and `/etc/security/pwquality.conf`; inspecting `ssg-al2023-ds.xml` confirms the upstream OVAL rule hard-requires `oval:ssg-enable_authselect:def:1`, which AL2023 does not use by default. Forcing `authselect` rewrites `/etc/pam.d/*` and risks locking out SSH/sudo.
+5. `rsyslog_remote_loghost` — logs are shipped centrally via Promtail → Loki rather than traditional remote syslog, and no external syslog server exists.
 
-- **Post-reboot scan**: `rehearsal-report.html`, taken at `10:47:29 UTC` after the `10:46:48 UTC` reboot with nothing re-applied, shows **237 pass / 7 fail**. The earlier `cis-report.html` (238/6, `10:30:02 UTC`) followed a `harden.sh` re-run, so it does not prove persistence.
-- **Services**: All 14 services `active` on `management` (`sshd`, `nfs-server`, `rpcbind`, `prometheus`, `alertmanager`, `loki`, `grafana-server`, `node_exporter`, `promtail`, `munge`, `chronyd`, `crond`, `rsyslog`, `auditd`), plus DNS resolution via `systemd-resolved`.
-- **End-to-end Slurm gate**: Submitted real `sbatch --wait` job (Job ID `11`) from `login`, executed on `ucluster-too-compute01`, wrote output cleanly to `/home/shared/`.
+## Verification (Post-`12:11:51 UTC` Full-Cluster Reboot)
+
+- **Clean post-reboot scan (`12:14:29 UTC`, zero `harden.sh` re-run)**: `final-post-reboot-report.html` / `final-post-reboot-results.xml` confirms **239 pass / 5 fail** (98.0%) under `SELinux=Enforcing`.
+- **Mounts & ACLs**: `findmnt /tmp` shows `rw,nosuid,nodev,noexec,relatime,seclabel`; `getfacl -cp /var/log/secure` shows `user:loki:r--` and `other::---` (Ticket `#13` intact).
+- **Services**: All 14 services `active` on `management` with 0 failed units and 0 restarts (`sshd`, `nfs-server`, `rpcbind`, `prometheus`, `alertmanager`, `loki` `/ready`, `grafana-server`, `node_exporter`, `promtail`, `munge`, `chronyd`, `crond`, `rsyslog`, `auditd`), plus DNS resolution via `systemd-resolved`.
+- **End-to-end Slurm gate**: After the `12:11:34 UTC` simultaneous 5-node reboot under `SELinux=Enforcing`, Slurm Jobs `33` and `34` executed cleanly on `ucluster-too-compute01` and `ucluster-too-compute02`, writing `/home/shared/selinux-test/post-reboot-*.out`.
 
 ## Reboot Status & Follow-up
 
-- **Reboot tested**: Yes, by the 10:46:48 UTC reboot of all five nodes with no re-apply (7 failures, see above). Slurm jobs 16 and 17 then ran on compute01 and compute02 at 10:48:25. Before that, `/etc/fstab`, `sudoers` and the sshd drop-in rewritten at 10:29:52 had been checked with `findmnt --verify`, `visudo -c` and `sshd -t` (all clean).
+- **Reboot tested**: Yes — verified across both the `10:46:48 UTC` simultaneous reboot (237/7) and the `12:11:51 UTC` simultaneous 5-node reboot with zero re-apply (**239 pass / 5 fail** under `SELinux=Enforcing`). Repo copy of `harden.sh` is fully synced with `management`.
 - **FreeScout**: Closed `#8`.
-- **Slack**: Upload the report from the most recent scan taken after a reboot with no re-apply (now `rehearsal-report.html`; after 12:15, that reboot's scan) to `#ucluster-too`, with "101 to N failures".
+- **Slack**: Upload `final-post-reboot-report.html` (clean post-reboot scan, no re-apply, **101 → 5 failures**) to `#ucluster-too`.

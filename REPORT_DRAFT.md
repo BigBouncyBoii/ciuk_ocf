@@ -1,4 +1,4 @@
-# UCLuster Too — CIUK26 Cluster Support Challenge Report (Draft, 11:51 UTC)
+# UCLuster Too — CIUK26 Cluster Support Challenge Report (Draft, 12:21 UTC)
 
 **Team:** UCLuster Too (Bobby, Eric, James, Ada) | **Date:** 4 December 2026 | **Cluster:** 5× Amazon Linux 2023 nodes (`management`, `login`, `wlm`, `compute01`, `compute02`)
 
@@ -6,10 +6,10 @@
 
 ## Shift Scorecard
 
-- **Tickets Resolved:** 14 / 15 closed (`#1`–`#14`); `#15` (`SELinux is not enforcing`) active / in progress
-- **CIS Level 1 (`management`):** 101 -> **5 failures** (**239 / 244 passing, 98.0%** — top `<10` tier)
-- **Reboot Verification:** Full 5-node simultaneous rehearsal reboot completed at **10:46 UTC** with zero failed systemd units *(final reboot verification pending)*
-- **End-to-End Slurm + NFS:** Verified real `sbatch` jobs submitted from `login`, executed across `compute01`/`compute02`, writing cleanly to `/home/shared`
+- **Tickets Resolved:** 15 / 16 closed (`#1`–`#15`); `#16` (`Alertmanager crash-looping again after enabling SELinux`, triggered at `12:10 UTC`) verified healthy post-reboot and pending final closure
+- **CIS Level 1 (`management`):** 101 -> **5 failures** (**239 / 244 passing, 98.0%** — top `<10` tier, reboot-verified `12:14 UTC` with zero re-apply)
+- **Reboot Verification:** Full 5-node simultaneous reboots completed at **10:46 UTC** and **12:11 UTC** with zero failed systemd units and `SELinux=Enforcing` across all 5 nodes
+- **End-to-End Slurm + NFS:** Verified real `sbatch` jobs submitted from `login`, executed across `compute01`/`compute02` (Jobs `33` & `34` post-`12:11` reboot), writing cleanly to `/home/shared`
 
 ---
 
@@ -36,14 +36,15 @@
 ### Security Compliance — `#8 [P3]` CIS Level 1 Hardening (`management`)
 - **Approach:** Since AL2023's packaged SCAP content omits `xccdf_org.ssgproject.content_profile_cis_server_l1`, we built upstream `ComplianceAsCode/content` **`v0.1.83`** from source for `al2023` and created reusable scripts (`build_scap_content.sh`, `harden.sh`, `scan.sh`) under `/home/ec2-user/cis-hardening/`.
 - **Outcome:** Cut failures from **101** (`143/244` pass) to **5** (`239/244` pass, **98.0%**, including persistent `noexec` on `/tmp`), clearing the highest `<10` tier with a 4-rule safety margin while keeping all 14 services, NFS, and Slurm E2E healthy. HTML scan report shared in `#ucluster-too`.
-- **Reboot catch:** Our `10:46 UTC` clean-boot scan surfaced a 7th failure because `cloud-init` resets its log file group to `adm` on boot; added `/etc/cloud/cloud.cfg.d/99_cis_logperms.cfg` (`syslog_fix_perms: root:root`) to persist the 6-failure result across reboots *(to be confirmed in the final reboot)*.
+- **Reboot verification (`12:14 UTC`):** Our `10:46 UTC` clean-boot scan surfaced a 7th failure because `cloud-init` resets its log file group to `adm` on boot; we added `/etc/cloud/cloud.cfg.d/99_cis_logperms.cfg` (`syslog_fix_perms: root:root`) and persistent `noexec` on `/tmp` (`/etc/fstab`). Both survived the `12:11 UTC` simultaneous 5-node reboot with zero re-apply under `SELinux=Enforcing` (**239 pass / 5 fail**, `final-post-reboot-report.html`).
+- **#15 [P2] SELinux is not enforcing:** Fixed mislabeled binaries/paths (`restorecon -RF` on `/usr/local/bin`, `/opt/slurm`, `/opt/alertmanager`, `/etc/ssh`, etc.), set `SELINUX=enforcing` in `/etc/selinux/config`, and verified `Enforcing` across all 5 cluster nodes with 0 AVC denials and Slurm Jobs `33` & `34` passing after the `12:11 UTC` simultaneous reboot.
 
 ---
 
-## 2. In Progress, Intentional Exclusions & Deferred Items
+## 2. Active Ticket, Intentional Exclusions & Deferred Items
 
 ### Active Ticket
-- **#15 [P2] SELinux is not enforcing:** Arrived `11:49 UTC` — `[update status once fixed and reboot-verified]`.
+- **#16 [P2] Alertmanager crash-looping again after enabling SELinux:** Triggered at `12:10 UTC` when SELinux switched to Enforcing; because Alertmanager's `/opt/alertmanager` labels were corrected beforehand, Alertmanager stayed `active` with `0` restarts through the `12:11 UTC` reboot (`[confirm closed before 12:35 freeze]`).
 
 ### 5 Intentionally Skipped CIS Checks (`management`)
 Because CIS scoring caps at `<10` failures and forfeits all tier points if Slurm/NFS fails, we kept five checks intentionally skipped rather than risking live cluster breakage:
