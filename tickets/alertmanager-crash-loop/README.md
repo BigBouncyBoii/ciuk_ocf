@@ -1,0 +1,17 @@
+# Alertmanager crash loop on the management node
+
+On 4 December 2026, `alertmanager.service` on the management node exited every five seconds. The systemd journal recorded 496 automatic restarts. Each startup failed while Alertmanager was loading `/opt/alertmanager/alertmanager.yml`, with the error `not a valid duration string: "1"`.
+
+Line 9 specified `repeat_interval: 1` without a time unit. The corrected setting, `repeat_interval: 1h`, sets a one-hour interval for repeat notifications. Alertmanager loaded the corrected file and stayed running.
+
+## Verification
+
+At 10:23:40 UTC on 4 December 2026, the following checks ran on the management node.
+
+| Command | Observed result |
+| --- | --- |
+| `sudo -u prometheus /opt/alertmanager/amtool check-config /opt/alertmanager/alertmanager.yml` | Configuration check succeeded. |
+| `systemctl show alertmanager -p ActiveState -p SubState -p NRestarts -p UnitFileState -p ActiveEnterTimestamp` | Active and running since 10:21:23 UTC, zero automatic restarts, enabled at boot. |
+| `curl -fsS http://127.0.0.1:9093/-/ready` | Returned `OK`. |
+
+These checks verified recovery from the crash loop. Reboot testing and FreeScout closure were unverified. The FreeScout ticket number is pending.
