@@ -2,7 +2,7 @@
 
 - **Ticket**: `#4` (`[P3] Compute node unreachable by hostname`)
 - **Affected nodes / services**: `management` (`ucluster-too-management`, `10.8.1.166`), `systemd-resolved`, `/etc/resolv.conf`
-- **Duplicate**: Ticket `#5` (`../5-cannot-ssh-to-nodes-by-name/README.md`)
+- **Duplicates**: Ticket `#5` (`../5-cannot-ssh-to-nodes-by-name/README.md`) and Ticket `#10` (`../10-ssh-wlm-fails-to-resolve/README.md`)
 
 ## Symptom
 
@@ -44,7 +44,7 @@ Ran on `management` (`10.8.1.166`):
 
 ## Reboot Status & Follow-up
 
-- **Reboot tested**: Pending (holding `management` reboot until Ticket `#8` CIS Level 1 hardening completes so all management fixes are reboot-verified together).
-- **FreeScout**: Post internal **Note** on `#4` documenting the shared root cause with `#5`, then close `#4` and `#5` after the `management` reboot verification passes.
+- **Reboot tested**: Yes (`management` rebooted at `10:29:39 UTC`; verified `/etc/resolv.conf` symlink, `10.8.0.2` / `ucluster-too.ciuk26.ocf`, and `getent hosts` post-reboot).
+- **FreeScout**: Posted internal **Note** on `#4` documenting root cause and fix for duplicates `#5` and `#10`; closed `#4` and `#10`.
 
 *(AI assistance was used to diagnose, verify, and document this fix.)*
