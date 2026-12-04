@@ -19,6 +19,7 @@ The Desktop session "SSH access and ticket portal setup" is idle; close it or le
 | Ticket / task | Claimed by | Since |
 |---|---|---|
 | CIS hardening on mgmt | ciuk-ocf-08 / Student 4 | 10:15 |
+| #15 [P2] SELinux is not enforcing (Student 1) | ciuk-ocf-08, waiting for the user's go | 11:55 |
 
 ## How marks are awarded
 
@@ -51,7 +52,7 @@ Reboot-verified means the fix still worked after the 10:46 reboot of all five no
 | #11 Munge key permissions, #14 Prometheus won't start | key 0400 on wlm; `scrape_interval: 15s` | reboot-verified (fixed 10:27, before the tickets arrived) | closed; #14 needs a Reply (step 3) |
 | Login node | nothing changed | rebooted 10:46, all checks pass | n/a |
 
-The 6 remaining CIS failures are the deliberate exclusions: `service_nfs_disabled`, `service_rpcbind_disabled`, `selinux_confinement_of_daemons`, `mount_option_tmp_noexec`, `accounts_password_pam_retry`, `rsyslog_remote_loghost`. `selinux_state` is `notselected` in this profile, so SELinux stays Permissive (switching to Enforcing makes the organizers raise an extra Alertmanager ticket; whether that ticket is scored is unknown, so it is the team's call, not a CIS need).
+The 6 remaining CIS failures are the deliberate exclusions: `service_nfs_disabled`, `service_rpcbind_disabled`, `selinux_confinement_of_daemons`, `mount_option_tmp_noexec`, `accounts_password_pam_retry`, `rsyslog_remote_loghost`. `selinux_state` is `notselected` in this profile, so Enforcing does not change the CIS count. Ticket #15 (11:55) now asks for Enforcing on every node; see the claims table.
 
 ## Timeline
 
@@ -62,6 +63,7 @@ The 6 remaining CIS failures are the deliberate exclusions: `service_nfs_disable
 5. **12:15 final reboot** of all five, same checks as step 2, plus:
    - poll Loki `/ready` from first SSH contact and record time-to-ready (only known to be under ~3.5 min);
    - CIS scan with **no** `harden.sh` re-run, to prove 08's `syslog_fix_perms: root:root` fix (expect 6);
+   - #15 on all 5 nodes: `getenforce` = Enforcing; `grep ^SELINUX= /etc/selinux/config` = enforcing; no AVC denials since boot; all services active (verify.sh); Slurm job from login OK. Never relabel `/opt` (`restorecon -R`, `/.autorelabel`): alertmanager's files would get the wrong label. Expect the organizers' "Alertmanager crash-looping again after enabling SELinux" ticket: if alertmanager is active with 0 restarts, close it with that evidence.
    - #13 on mgmt: `getfacl -cp /var/log/secure` still shows `user:loki:r--`; no `open /var/log/secure: permission denied` in `journalctl -u promtail -b`; `logger -p authpriv.notice` marker found in Loki `{job="auth"}`;
    - Slack CIS post: use `check-report.html` (10:51 scan on the 10:46 boot, 6 failures, no re-run) now, or the 12:15 scan's report after. Not `cis-report.html`, which followed a `harden.sh` re-run.
    - Late tickets (arriving after 12:15): make the fix persistent, reboot that one node and recheck before 12:50; if there is no time, leave the ticket open (an honest open ticket costs less than a wrong close).
