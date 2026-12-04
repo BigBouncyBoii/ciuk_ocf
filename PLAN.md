@@ -1,6 +1,6 @@
 # ucluster-too: plan for maximum marks
 
-Coordinator: Claude session **ciuk-ocf-f0** (AI-assisted). Updated 10:58 UTC. Grading starts at 13:00 with a reboot of every node, once only. **`git pull` before editing; push straight to main.**
+Coordinator: Claude session **ciuk-ocf-f0** (AI-assisted). Updated 10:52 UTC. Grading starts at 13:00 with a reboot of every node, once only. **`git pull` before editing; push straight to main.**
 
 ## Who does what
 
@@ -30,7 +30,7 @@ The Desktop session "SSH access and ticket portal setup" is idle; close it or le
 | Slack report | 5 pts | Done / not done / summary, AI acknowledged, max 2 pages, posted before 13:00 | Not posted |
 | CIS (mgmt) | 16 pts | 2 automation + 2 scan report on box + 2 report shared in Slack + 2 each for under 50/40/30/20/10 failures | All tiers 0 unless a job from login runs on a compute node with output in /home/shared |
 
-## Status (10:58), from the ticket records and f0's own checks
+## Status (10:52), from the ticket records and f0's own checks, after the 10:46 full-cluster reboot
 
 Reboot-verified means the fix was on disk before the 10:29 reboot of mgmt, wlm, c01, c02 and still worked after it with nothing re-applied.
 
@@ -43,18 +43,18 @@ Reboot-verified means the fix was on disk before the 10:29 reboot of mgmt, wlm, 
 | #10 ssh wlm fails to resolve | duplicate of #4 | reboot-verified | closed, cites the Note |
 | #5 Cannot SSH to nodes by name | duplicate of #4 | reboot-verified | **check it is closed, citing the Note** |
 | #6 Default account passwords | each FreeScout password changed | done (all six accounts) | check closed |
-| #7 Need Ansible on mgmt | ansible + ansible-core installed, dnf.conf fixed | installed; confirm in rehearsal | closed |
-| #8 CIS L1 hardening | `~/cis-hardening` | 6 failures, but `harden.sh` re-ran at 10:29:52 before that scan | open until rehearsal scan |
-| #9 Mgmt clock won't sync | chrony.conf restored from wlm | fixed 10:33, after the reboot; `chrony-config.service` enabled | closed; **confirm in rehearsal** |
+| #7 Need Ansible on mgmt | ansible + ansible-core installed, dnf.conf fixed | reboot-verified 10:46 (`ansible [core 2.15.3]`) | closed |
+| #8 CIS L1 hardening | `~/cis-hardening` | clean scan after the 10:46 reboot, no re-apply: **7 failures**; new one `rsyslog_files_groupownership` (cloud-init resets log group at boot), handed to 08 | close once 08's fix is reboot-verified; still under 10 either way |
+| #9 Mgmt clock won't sync | chrony.conf restored from wlm | reboot-verified 10:46 (synced) | closed |
 | Prometheus / Loki / wlm munge (no tickets yet) | units, durations, key 0400 | reboot-verified | close with 08's drafts in `tickets/pending-replies.md` when they arrive |
-| Login node | nothing changed | not rebooted since 09:34 | rehearsal |
+| Login node | nothing changed | rebooted 10:46, all checks pass | n/a |
 
 The 6 remaining CIS failures are the deliberate exclusions: `service_nfs_disabled`, `service_rpcbind_disabled`, `selinux_confinement_of_daemons`, `mount_option_tmp_noexec`, `accounts_password_pam_retry`, `rsyslog_remote_loghost`. `selinux_state` is `notselected` in this profile, so SELinux stays Permissive (switching to Enforcing makes the organizers raise an extra Alertmanager ticket; whether that ticket is scored is unknown, so it is the team's call, not a CIS need).
 
 ## Timeline
 
 1. **Now** - every student changes their helpdesk password. Helpdesk owner closes the "yes" rows above with a Reply each, and writes the Note (draft from f0) on one name-resolution ticket.
-2. **~11:00 rehearsal reboot of all five nodes together**, once ciuk-ocf-08 is at a safe point and nobody is mid-command on login. Then f0 runs, in this order: `verify.sh` on each node; `~/cis-hardening/scan.sh` on mgmt **without** running `harden.sh` first; the Slurm job; chrony and `ansible --version` on mgmt; `curl /ready` on Loki twice, 20 s apart.
+2. **Done 10:46: rehearsal reboot of all five nodes together** (triggered by a teammate). Everything held; CIS 7 failures, once ciuk-ocf-08 is at a safe point and nobody is mid-command on login. Then f0 runs, in this order: `verify.sh` on each node; `~/cis-hardening/scan.sh` on mgmt **without** running `harden.sh` first; the Slurm job; chrony and `ansible --version` on mgmt; `curl /ready` on Loki twice, 20 s apart.
 3. After the rehearsal: close clock, Ansible and CIS. Post the CIS report (`cis-report.html` + "101 to N failures") in Slack.
 4. 11:00-12:15: new tickets as they arrive (operator fixes, coordinator verifies, owner closes). Optional CIS margin: `mount_option_tmp_noexec`.
 5. **12:15 final reboot** of all five, same checks as step 2.
