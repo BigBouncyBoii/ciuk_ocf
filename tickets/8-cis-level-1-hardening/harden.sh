@@ -299,6 +299,12 @@ PYEOF
     chmod 0640 /var/log/cloud-init.log
   fi
 
+  # cloud-init re-applies ownership of its own log files at every boot (default
+  # syslog_fix_perms tries syslog:adm, then root:adm), undoing the chgrp above after
+  # a reboot. Pin it to root:root so rsyslog_files_groupownership survives reboots.
+  printf '%s\n' '# CIS L1 rsyslog_files_groupownership (set by harden.sh)' 'syslog_fix_perms: root:root' > /etc/cloud/cloud.cfg.d/99_cis_logperms.cfg
+  chmod 0644 /etc/cloud/cloud.cfg.d/99_cis_logperms.cfg
+
   rsyslogd -N1
   systemctl restart rsyslog
 }

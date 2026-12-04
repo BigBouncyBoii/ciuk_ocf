@@ -57,11 +57,14 @@ The 6 remaining CIS failures are the deliberate exclusions: `service_nfs_disable
 2. **Done: rehearsal reboot of all five nodes together at 10:46** (started outside this session; who started it is unknown). f0's checks right after: `verify.sh` clean on all five nodes; CIS scan before any re-apply: 7 failures; Slurm job 16 from login done in 8 s with output in /home/shared; chrony synced and `ansible --version` OK on mgmt; Loki `/ready` 200 twice, 20 s apart.
 3. Now: close #8 (CIS); clock and Ansible are already closed and now reboot-verified. Post the CIS report (`cis-report.html` + "101 to N failures") in Slack.
 4. 11:00-12:15: new tickets as they arrive (operator fixes, coordinator verifies, owner closes). Optional CIS margin: `mount_option_tmp_noexec`.
-5. **12:15 final reboot** of all five, same checks as step 2.
+5. **12:15 final reboot** of all five, same checks as step 2, plus:
+   - poll Loki `/ready` from first SSH contact and record time-to-ready (only known to be under ~3.5 min);
+   - CIS scan with **no** `harden.sh` re-run, to prove 08's `syslog_fix_perms: root:root` fix (expect 6);
+   - Slack CIS post: use `check-report.html` (10:51 scan on the 10:46 boot, 6 failures, no re-run) now, or the 12:15 scan's report after. Not `cis-report.html`, which followed a `harden.sh` re-run.
 6. **12:35 freeze**: no more changes. Reconcile the board with reality. Post the Slack report by 12:50.
 
 ## Known risks
 
-- Jobs wait about 29 s with reason `InvalidAccount` before backfill starts them (accounting storage disabled, `Account=(null)`). They complete. Raise it only if a ticket mentions it.
+- Jobs wait 1-28 s with reason `InvalidAccount` before backfill starts them (accounting storage disabled, `Account=(null)`). They complete. Only a risk if a grading check gives a job under ~30 s; changing slurm.conf to shorten it is the user's call.
 - `/etc/fstab` mounts `/home/shared` with `defaults`. It survived the simultaneous 10:29 reboot; leave it unless a mount fails.
 - Two repo records describe the name-resolution fix (`tickets/5-...` and `tickets/ssh-short-names`); the Note must state both changes: static `/etc/resolv.conf` pointing at 8.8.8.8 was replaced with the systemd-resolved symlink (VPC resolver 10.8.0.2), and the missing team block was restored to `/etc/hosts`.
