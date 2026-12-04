@@ -9,7 +9,7 @@ Attempting to SSH from `management` to the WLM node by its cluster short hostnam
 
 ## Underlying Cause & Fix
 
-Exact same fault as Ticket `#4`: `/etc/resolv.conf` on `management` had been replaced with a static file (`8.8.8.8`, commented search domain) instead of symlinking to `/run/systemd/resolve/resolv.conf`. Restoring the symlink and restarting `systemd-resolved` (plus syncing the team `/etc/hosts` block) restored short-name resolution across all cluster nodes.
+Exact same fault as Ticket `#4`: `/etc/resolv.conf` on `management` had been replaced with a static file (`8.8.8.8`, commented search domain) instead of symlinking to `/run/systemd/resolve/resolv.conf`. Restoring the symlink and restarting `systemd-resolved`, plus a separate change that restored the team `/etc/hosts` block, fixed name resolution on management, the only node affected. The other four nodes were never broken. Note that the bare name `wlm` resolves on no node. The correct command is `ssh ucluster-too-wlm`.
 
 ## Verification (Post-Reboot)
 
@@ -17,5 +17,5 @@ Verified after `management` reboot (`10:29:39 UTC`): `getent hosts ucluster-too-
 
 ## Reboot Status & Follow-up
 
-- **Reboot tested**: Yes (`10:29:39 UTC`).
+- **Reboot tested**: Yes (`10:29:39 UTC`, and the 10:46:48 UTC reboot of all five nodes).
 - **FreeScout**: Closed `#10` as a duplicate referencing the internal **Note** on Ticket `#4`.

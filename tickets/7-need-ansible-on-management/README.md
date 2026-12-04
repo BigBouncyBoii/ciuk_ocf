@@ -27,7 +27,7 @@ Installed `ansible-8.3.0-1.amzn2023.0.1.noarch`, `ansible-core-2.15.3-1.amzn2023
 
 ## Verification (Post-Reboot)
 
-Verified after `management` reboot (`2026-12-04 10:29:39 UTC`):
+The fix was applied after the 10:29 reboot (`/etc/dnf/dnf.conf` changed 10:31:12, `ansible-core` installed 10:31:25 UTC), so the checks below were first run without a reboot. After the full-cluster reboot at 10:46:48 UTC, the first three checks were repeated with the same results (no `exclude=` line, both packages installed, `ansible-playbook [core 2.15.3]`):
 
 | Command | Observed result |
 | --- | --- |
@@ -38,5 +38,5 @@ Verified after `management` reboot (`2026-12-04 10:29:39 UTC`):
 
 ## Reboot Status & Follow-up
 
-- **Reboot tested**: Yes (`management` rebooted at `10:29:39 UTC`; `ansible` and `/etc/dnf/dnf.conf` verified intact afterwards).
+- **Reboot tested**: Yes, by the 10:46:48 UTC reboot of all five nodes. (An earlier version of this record cited the 10:29 reboot, but the fix came after it.)
 - **FreeScout**: Closed `#7` with verification summary.

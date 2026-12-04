@@ -14,4 +14,8 @@ At 10:23:40 UTC on 4 December 2026, the following checks ran on the management n
 | `systemctl show alertmanager -p ActiveState -p SubState -p NRestarts -p UnitFileState -p ActiveEnterTimestamp` | Active and running since 10:21:23 UTC, zero automatic restarts, enabled at boot. |
 | `curl -fsS http://127.0.0.1:9093/-/ready` | Returned `OK`. |
 
-These checks verified recovery from the crash loop. Reboot testing and FreeScout closure were unverified. The FreeScout ticket number is pending.
+These checks verified recovery from the crash loop. The FreeScout ticket number is still to be added; the team plan records the ticket as closed by Student 3.
+
+## Reboot status
+
+The fix (file changed 10:20:50 UTC) survived both reboots of management, at 10:29:39 and 10:46:48 UTC. Each time `alertmanager` came up at boot with 0 restarts and `/-/ready` returned `OK` (checked 10:42 and 10:52). The journal of the 09:34 boot confirms the original fault: 534 scheduled restarts, each logging "Loading configuration file failed".

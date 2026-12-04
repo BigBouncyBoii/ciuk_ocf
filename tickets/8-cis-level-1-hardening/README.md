@@ -22,9 +22,12 @@ Implement CIS Level 1 Server hardening on the `management` VM using OpenSCAP con
 | Scan | Pass | Fail | Not Applicable | Not Selected |
 | --- | ---: | ---: | ---: | ---: |
 | Baseline (`v0.1.83`) | 143 | **101** | 16 | 97 |
-| Post-hardening (`10:30:02 UTC`, after `10:29:39 UTC` reboot) | **238** | **6** | 16 | 97 |
+| Post-hardening (`10:30:02 UTC`, after `10:29:39 UTC` reboot, **but `harden.sh` re-run at 10:29:52 first**) | 238 | 6 | 16 | 97 |
+| Rehearsal (`10:47:29 UTC`, after the `10:46:48 UTC` reboot, **no re-apply**; `rehearsal-results.xml`) | **237** | **7** | | |
 
-### Intentional Exclusions (6 Remaining Failures)
+The 10:30 scan does not prove persistence: `harden.sh` was replaced at 10:29:51 and re-run 13 s after boot, rewriting about 30 files in `/etc`. The 10:47 scan is the real persistence test. `sudo` logs show only `oscap` ran after that boot. It found the six exclusions below plus `rsyslog_files_groupownership`. Seven failures is still under the 10 tier. Cause of the seventh: cloud-init resets the group of its own log files at every boot. ciuk-ocf-08 added `/etc/cloud/cloud.cfg.d/99_cis_logperms.cfg` (`syslog_fix_perms: root:root`) and a matching step in `harden.sh` at 10:50 UTC. That change has not yet been through a reboot. The repo copy of `harden.sh` predates it, so copy the 10:50:52 version back from management.
+
+### Intentional Exclusions (6 of the 7 failures after the 10:46 reboot)
 
 1. `service_nfs_disabled` — required so `management` exports `/export/home_shared` over NFS.
 2. `service_rpcbind_disabled` — required by the NFS server stack.
@@ -35,12 +38,12 @@ Implement CIS Level 1 Server hardening on the `management` VM using OpenSCAP con
 
 ## Verification
 
-- **Post-reboot scan**: `management` rebooted at `10:29:39 UTC`; post-hardening `cis-report.html` generated at `10:30:02 UTC` confirming **238 pass / 6 fail** (97.5% compliance, well under the `< 10` tier).
+- **Post-reboot scan**: `rehearsal-report.html`, taken at `10:47:29 UTC` after the `10:46:48 UTC` reboot with nothing re-applied, shows **237 pass / 7 fail**. The earlier `cis-report.html` (238/6, `10:30:02 UTC`) followed a `harden.sh` re-run, so it does not prove persistence.
 - **Services**: All 14 services `active` on `management` (`sshd`, `nfs-server`, `rpcbind`, `prometheus`, `alertmanager`, `loki`, `grafana-server`, `node_exporter`, `promtail`, `munge`, `chronyd`, `crond`, `rsyslog`, `auditd`), plus DNS resolution via `systemd-resolved`.
 - **End-to-end Slurm gate**: Submitted real `sbatch --wait` job (Job ID `11`) from `login`, executed on `ucluster-too-compute01`, wrote output cleanly to `/home/shared/`.
 
 ## Reboot Status & Follow-up
 
-- **Reboot tested**: Yes (`management` rebooted at `10:29:39 UTC` prior to final verification scan and Slurm E2E check).
+- **Reboot tested**: Yes, by the 10:46:48 UTC reboot of all five nodes with no re-apply (7 failures, see above). Slurm jobs 16 and 17 then ran on compute01 and compute02 at 10:48:25. Before that, `/etc/fstab`, `sudoers` and the sshd drop-in rewritten at 10:29:52 had been checked with `findmnt --verify`, `visudo -c` and `sshd -t` (all clean).
 - **FreeScout**: Closed `#8`.
-- **Slack**: Upload `cis-report.html` to `#ucluster-too` for the Slack report deliverable.
+- **Slack**: Upload the report from the most recent scan taken after a reboot with no re-apply (now `rehearsal-report.html`; after 12:15, that reboot's scan) to `#ucluster-too`, with "101 to N failures".
