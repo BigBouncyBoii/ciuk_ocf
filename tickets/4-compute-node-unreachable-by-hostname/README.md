@@ -23,7 +23,7 @@ Comparing `management` against all four healthy cluster nodes (`login`, `wlm`, `
 Two changes, by two people. Each alone is enough for name resolution:
 
 1. `/etc/resolv.conf` restored to the systemd-resolved symlink (10:17:53 UTC, below).
-2. The team block copied from login into management's `/etc/hosts` (10:26:54 UTC; original kept as `/etc/hosts.before-ciuk-shortcuts-*`). Recorded in [`../ssh-short-names/README.md`](../ssh-short-names/README.md).
+2. The team block copied from login into management's `/etc/hosts` (10:26:54 UTC; original kept as `/etc/hosts.before-ciuk-shortcuts-*`). Recorded in [ticket #5](../5-cannot-ssh-to-nodes-by-name/README.md).
 
 DNS alone was checked with `resolvectl query --synthesize=no <name>`, which skips `/etc/hosts`. At 10:42 it returned the right address for all five `ucluster-too-*` names on management. Commands for change 1:
 

@@ -1,4 +1,4 @@
-# Loki keeps restarting
+# Ticket #12 — Loki keeps restarting
 
 The reporter saw a Loki crash loop on management and missing logs in Grafana. Loki could not parse `chunk_idle_period: not-a-duration` in `/opt/loki/loki-local-config.yml`. The team replaced the invalid value with `5m`, validated the configuration and restarted Loki.
 
@@ -13,6 +13,6 @@ After the 10:46 UTC cluster reboot on 4 December 2026, Loki passed its readiness
 | `curl -fsS http://localhost:3100/ready` | Returned `ready`. |
 | Loki range query with selector `{job=~".+"}`, a five-minute window and a limit of one entry | Returned one recent log entry. |
 
-The query checked Loki directly. The Grafana view was unverified. The FreeScout ticket number and closure are pending confirmation.
+The query checked Loki directly. The Grafana view was unverified. FreeScout closure is pending confirmation.
 
 AI assistance was used for diagnosis, verification and documentation.

@@ -46,7 +46,8 @@ Reboot-verified means the fix still worked after the 10:46 reboot of all five no
 | #7 Need Ansible on mgmt | ansible + ansible-core installed, dnf.conf fixed | reboot-verified 10:46 (`ansible [core 2.15.3]`) | closed |
 | #8 CIS L1 hardening | `~/cis-hardening` | clean scan after the 10:46 reboot, no re-apply: **7 failures**; new one `rsyslog_files_groupownership`: after boot `/var/log/cloud-init.log` (referenced by `/etc/rsyslog.d/21-cloudinit.conf`) was group `adm`; 08 is making the fix persistent | close now (7 is under 10 and held across a reboot); 08's fix only widens the margin |
 | #9 Mgmt clock won't sync | chrony.conf restored from wlm | reboot-verified 10:46 (synced) | closed |
-| Prometheus / Loki / wlm munge (no tickets yet) | units, durations, key 0400 | reboot-verified | close with 08's drafts in `tickets/pending-replies.md` when they arrive |
+| [#12 Loki keeps restarting](tickets/12-loki-keeps-restarting/README.md) | corrected invalid duration | reboot-verified | confirm closure |
+| Prometheus / wlm munge (no tickets yet) | units, durations, key 0400 | reboot-verified | close with 08's drafts in `tickets/pending-replies.md` when they arrive |
 | Login node | nothing changed | rebooted 10:46, all checks pass | n/a |
 
 The 6 remaining CIS failures are the deliberate exclusions: `service_nfs_disabled`, `service_rpcbind_disabled`, `selinux_confinement_of_daemons`, `mount_option_tmp_noexec`, `accounts_password_pam_retry`, `rsyslog_remote_loghost`. `selinux_state` is `notselected` in this profile, so SELinux stays Permissive (switching to Enforcing makes the organizers raise an extra Alertmanager ticket; whether that ticket is scored is unknown, so it is the team's call, not a CIS need).
@@ -67,4 +68,4 @@ The 6 remaining CIS failures are the deliberate exclusions: `service_nfs_disable
 
 - Jobs wait 1-28 s with reason `InvalidAccount` before backfill starts them (accounting storage disabled, `Account=(null)`). They complete. Only a risk if a grading check gives a job under ~30 s; changing slurm.conf to shorten it is the user's call.
 - `/etc/fstab` mounts `/home/shared` with `defaults`. It survived the simultaneous 10:29 reboot; leave it unless a mount fails.
-- Two repo records describe the name-resolution fix (`tickets/5-...` and `tickets/ssh-short-names`); the Note must state both changes: static `/etc/resolv.conf` pointing at 8.8.8.8 was replaced with the systemd-resolved symlink (VPC resolver 10.8.0.2), and the missing team block was restored to `/etc/hosts`.
+- [Ticket #5](tickets/5-cannot-ssh-to-nodes-by-name/README.md) records the short-name fix; the Note must state both changes: static `/etc/resolv.conf` pointing at 8.8.8.8 was replaced with the systemd-resolved symlink (VPC resolver 10.8.0.2), and the missing team block was restored to `/etc/hosts`.
